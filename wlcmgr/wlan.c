@@ -14754,7 +14754,7 @@ int wlan_set_wmm_uapsd(t_u8 uapsd_enable)
     unsigned int condition = 0;
 #endif
 
-    if (!is_uap_state(CM_UAP_INITIALIZING) || is_sta_connecting())
+    if (is_uap_starting() || is_sta_connecting())
     {
         wlcm_e("Failed to enable/disable UAPSD, because uAP is up/STA is connecting\n");
         return -WM_FAIL;
