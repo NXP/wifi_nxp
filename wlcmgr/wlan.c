@@ -4899,7 +4899,7 @@ static void wlcm_process_deauthentication_event(struct wifi_message *msg,
     struct wifi_connect_req_params params = {0};
 
     wlan_handle_disconnect_event(mlan_adap->priv[0]);
-    supplicant_get_wifi_conn_params(net_if_get_device((void *)netif), &params);
+    supplicant_get_wifi_conn_params(net_if_get_device((void *)netif), (void *)netif, &params);
 #endif
 
 #if CONFIG_WPA2_ENTP
@@ -6047,7 +6047,7 @@ static void wlcm_process_fw_hang_event(struct wifi_message *msg, enum cm_sta_sta
     if (wlan.sta_state > CM_STA_IDLE)
     {
 #if CONFIG_WPA_SUPP
-        supplicant_disconnect(net_if_get_device((void *)netif));
+        supplicant_disconnect(net_if_get_device((void *)netif), (void *)netif);
 #else
         wlcm_request_disconnect(next, &wlan.networks[wlan.cur_network_idx]);
         wlan_dhcp_cleanup();
@@ -7005,7 +7005,7 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
 
         case CM_STA_USER_REQUEST_DISCONNECT:
 #if CONFIG_WPA_SUPP
-            supplicant_disconnect(net_if_get_device((void *)netif));
+            supplicant_disconnect(net_if_get_device((void *)netif), (void *)netif);
 #else
             if ((network->role == WLAN_BSS_ROLE_STA) &&
                 (network->security.type != WLAN_SECURITY_NONE && network->security.type != WLAN_SECURITY_WEP_OPEN))
@@ -10029,7 +10029,7 @@ int wlan_get_current_network_bssid(char *bssid)
     struct wifi_iface_status status;
 
     memset(&status, 0x0, sizeof(status));
-    supplicant_status(net_if_get_device((void *)netif), &status);
+    supplicant_status(net_if_get_device((void *)netif), (void *)netif, &status);
     memcpy(bssid, status.bssid, MLAN_MAC_ADDR_LENGTH);
     return WM_SUCCESS;
 #else
@@ -13404,7 +13404,7 @@ int wlan_pmksa_flush(void)
 #if !CONFIG_WIFI_NM_WPA_SUPPLICANT
     return wpa_supp_pmksa_flush(netif);
 #else
-    return supplicant_pmksa_flush(net_if_get_device((void *)netif));
+    return supplicant_pmksa_flush(net_if_get_device((void *)netif), (void *)netif);
 #endif
 }
 
@@ -15870,30 +15870,30 @@ static void wlan_uap_update_hostapd_bss(wlan_bandcfg_t *bandcfg)
 
     if (bandcfg->band_cfg & WLAN_BANDCFG_11N)
     {
-        hostapd_11n_cfg(net_if_get_device((void *)netif), 1);
+        hostapd_11n_cfg(net_if_get_device((void *)netif), (void *)netif, 1);
     }
     else
     {
-        hostapd_11n_cfg(net_if_get_device((void *)netif), 0);
+        hostapd_11n_cfg(net_if_get_device((void *)netif), (void *)netif, 0);
     }
 #if CONFIG_11AC
     if (bandcfg->band_cfg & WLAN_BANDCFG_11AC)
     {
-        hostapd_11ac_cfg(net_if_get_device((void *)netif), 1);
+        hostapd_11ac_cfg(net_if_get_device((void *)netif), (void *)netif, 1);
     }
     else
     {
-        hostapd_11ac_cfg(net_if_get_device((void *)netif), 0);
+        hostapd_11ac_cfg(net_if_get_device((void *)netif), (void *)netif, 0);
     }
 #endif
 #if CONFIG_11AX
     if (bandcfg->band_cfg & WLAN_BANDCFG_11AX)
     {
-        hostapd_11ax_cfg(net_if_get_device((void *)netif), 1);
+        hostapd_11ax_cfg(net_if_get_device((void *)netif), (void *)netif, 1);
     }
     else
     {
-        hostapd_11ax_cfg(net_if_get_device((void *)netif), 0);
+        hostapd_11ax_cfg(net_if_get_device((void *)netif), (void *)netif, 0);
     }
 #endif
 }
