@@ -7875,7 +7875,7 @@ done:
 }
 #endif
 
-#if (CONFIG_WIFI_IND_RESET) && (CONFIG_WIFI_IND_DNLD)
+#if CONFIG_WIFI_IND_RESET
 static void dump_wlan_set_ind_rst_cfg_usage(void)
 {
     (void)PRINTF("Usage :                                                                \r\n");
@@ -7976,34 +7976,6 @@ static void test_get_indrst_cfg(int argc, char **argv)
             (void)PRINTF("GPIO Pin = %d\n\n", indrst_cfg.gpio_pin);
     }
 }
-
-static void dump_wlan_independent_reset_usage(void)
-{
-    (void)PRINTF("Usage :                                     \r\n");
-    (void)PRINTF("         wlan-independent-reset             \r\n");
-}
-
-static void test_wlan_independent_reset(int argc, char **argv)
-{
-    int ret = -WM_FAIL;
-
-    if (argc != 1)
-    {
-        dump_wlan_independent_reset_usage();
-        return;
-    }
-
-    ret = wlan_independent_reset();
-
-    if (ret == WM_SUCCESS)
-    {
-        (void)PRINTF("Independent reset success\r\n");
-    }
-    else
-    {
-        (void)PRINTF("Independent reset failed\r\n");
-    }
-}
 #endif
 
 #if CONFIG_INACTIVITY_TIMEOUT_EXT
@@ -8080,6 +8052,7 @@ static void test_wlan_sta_inactivityto(int argc, char **argv)
 }
 #endif
 
+#if (CONFIG_WIFI_RESET)
 #ifdef RW610
 static void test_wlan_get_temperature(int argc, char **argv)
 {
@@ -8105,6 +8078,7 @@ static void dump_wlan_auto_null_tx_usage(void)
     (void)PRINTF("                  If bss_type is not uAP, no need to input dst_mac\r\n");
     (void)PRINTF("    wlan-auto-null-tx sta stop\r\n");
 }
+#endif
 
 static void test_wlan_auto_null_tx(int argc, char **argv)
 {
@@ -9360,10 +9334,9 @@ static struct cli_command tests[] = {
 #if CONFIG_AUTO_RECONNECT
     {"wlan-auto-reconnect", "<0/1/2> [<reconnect counter> <reconnect interval> <flags>]", test_wlan_auto_reconnect},
 #endif
-#if (CONFIG_WIFI_IND_RESET) && (CONFIG_WIFI_IND_DNLD)
+#if CONFIG_WIFI_IND_RESET
     {"wlan-set-indrstcfg", "<mode> <gpio_pin>", test_set_indrst_cfg},
     {"wlan-get-indrstcfg", NULL, test_get_indrst_cfg},
-    {"wlan-independent-reset", "<mode>", test_wlan_independent_reset},
 #endif
 #if CONFIG_INACTIVITY_TIMEOUT_EXT
     {"wlan-sta-inactivityto", "<n> <m> <l> [k] [j]", test_wlan_sta_inactivityto},

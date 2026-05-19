@@ -2,7 +2,7 @@
  *
  *  @brief  This file provides Core WLAN definition
  *
- *  Copyright 2008-2025 NXP
+ *  Copyright 2008-2026 NXP
  *
  *  SPDX-License-Identifier: BSD-3-Clause
  *
@@ -82,34 +82,6 @@
 
 #if CONFIG_NCP_BRIDGE
 #include "app_notify.h"
-#endif
-
-#if CONFIG_WIFI_IND_OOB_RESET
-#include "fsl_gpio.h"
-
-#if defined(CONFIG_SOC_PART_NUMBER_MIMXRT1062DVL6A)
-#if defined(SD8978) || defined(SD8987)
-/* IR-OOB TRIGGER Connect Fly-Wire between J16.1 and J108.4 for 1XK-M2, 1ZM-M2*/
-#define IR_OUTBAND_TRIGGER_GPIO			GPIO1
-#define IR_OUTBAND_TRIGGER_GPIO_PIN		(23U)
-#define IR_OUTBAND_TRIGGER_GPIO_NAME   "GPIO1"
-//#define IOMUXC_GPIO_IR_OUTBAND_TRIGGER IOMUXC_GPIO_AD_B1_07_GPIO1_IO23
-#elif defined(SD9177) || defined(IW610)
-/* IR-OOB TRIGGER for 2EL-M2, Internal Routing to M2 Slot*/
-#define IR_OUTBAND_TRIGGER_GPIO			GPIO1
-#define IR_OUTBAND_TRIGGER_GPIO_PIN		(24U)
-#define IR_OUTBAND_TRIGGER_GPIO_NAME   "GPIO1"
-//#define IOMUXC_GPIO_IR_OUTBAND_TRIGGER IOMUXC_GPIO_AD_B1_08_GPIO1_IO24
-#endif
-
-#elif defined(SOC_PART_NUMBER_MIMXRT1176DVMAA) // For RT1170
-/* IR OUT-BAND TRIGGER GPIO*/
-/*Output GPIO J9 PIN2 (IOMUXC_GPIO_DISP_B2_11) for RT1170-EVKA/B*/
-#define IR_OUTBAND_TRIGGER_GPIO   		GPIO5
-#define IR_OUTBAND_TRIGGER_GPIO_PIN   	(12U)
-#define IR_OUTBAND_TRIGGER_GPIO_NAME  	"GPIO5"
-
-#endif /* (defined(CONFIG_SOC_PART_NUMBER_MIMXRT1062DVL6A) */
 #endif
 
 #define DELAYED_SLP_CFM_DUR 10U
@@ -255,10 +227,9 @@ extern WPS_DATA wps_global;
     }
 
 OSA_MUTEX_HANDLE_DEFINE(reset_lock);
-#if defined(RW610) || defined(IW610)|| defined(SD9177) || defined(SD8978)
+
 /* Mon thread */
 static bool mon_thread_init = 0;
-#endif
 
 #if CONFIG_HOST_SLEEP
 #if CONFIG_POWER_MANAGER
@@ -437,7 +408,7 @@ static struct wps_config wps_conf = {
     .prov_session            = PROV_NON_SESSION_ATTEMPT,
 };
 #endif /* CONFIG_WPS2 */
-#if defined(RW610) || defined(IW610) || defined(SD9177) || defined(SD8978)
+
 static void wlcmgr_mon_task(osa_task_param_t arg);
 
 /* OSA_TASKS: name, priority, instances, stackSz, useFloat */
@@ -449,7 +420,6 @@ static OSA_TASK_DEFINE(wlcmgr_mon_task, CONFIG_NXP_WIFI_MON_TASK_PRIO , 1, CONFI
  */
 OSA_MSGQ_HANDLE_DEFINE(mon_thread_events, MAX_EVENTS, sizeof(struct wlan_message));
 
-#endif
 typedef enum
 {
     WLCMGR_INACTIVE,
@@ -624,10 +594,6 @@ static struct
 #endif
 #if (CONFIG_11K) || (CONFIG_11V) || (CONFIG_11R) || (CONFIG_ROAMING)
     uint8_t rssi_low_threshold;
-#endif
-    uint8_t ind_reset;
-#if (CONFIG_WIFI_IND_RESET) && (CONFIG_WIFI_IND_DNLD)
-    uint8_t ir_mode;
 #endif
     bool internal : 1;
 } wlan;
@@ -6024,54 +5990,6 @@ static void wlcm_process_net_if_config_event(struct wifi_message *msg, enum cm_s
     wlcm_process_init(next);
 }
 
-static void wlcm_request_disconnect(enum cm_sta_state *next, struct wlan_network *curr_nw);
-
-#if (CONFIG_WIFI_IND_RESET) && (CONFIG_WIFI_IND_DNLD)
-static void wlcm_process_fw_hang_event(struct wifi_message *msg, enum cm_sta_state *next)
-{
-#if CONFIG_WPA_SUPP
-    struct netif *netif = net_get_sta_interface();
-#endif
-
-    (void)msg;
-
-    CONNECTION_EVENT(WLAN_REASON_FW_HANG, NULL);
-
-    if (wlan.sta_state > CM_STA_IDLE)
-    {
-#if CONFIG_WPA_SUPP
-        nxp_supp_disconnect((void *)netif);
-#else
-        wlcm_request_disconnect(next, &wlan.networks[wlan.cur_network_idx]);
-        wlan_dhcp_cleanup();
-#endif
-    }
-
-#if UAP_SUPPORT
-    if (is_uap_starting())
-    {
-#if CONFIG_WIFI_NM_WPA_SUPPLICANT
-        nxp_net_request_ap_disable();
-#else
-        (void)do_stop(&wlan.networks[wlan.cur_uap_network_idx]);
-#endif
-    }
-#endif
-}
-
-static void wlcm_process_fw_reset_event(struct wifi_message *msg, enum cm_sta_state *next)
-{
-    (void)msg;
-    (void)next;
-
-    wlan.ind_reset = 1;
-
-    wlcm_process_init(next);
-
-    CONNECTION_EVENT(WLAN_REASON_FW_RESET, NULL);
-}
-#endif
-
 #if UAP_SUPPORT
 #if CONFIG_WIFI_NM_WPA_SUPPLICANT
 static void wlan_notify_uap_chan_switch(t_u8 channel)
@@ -6775,14 +6693,7 @@ static void wlcm_process_get_hw_spec_event(void)
 
     /* Set Tx Power Limits in Wi-Fi firmware */
     (void)wlan_set_wwsm_txpwrlimit();
-
-    if (wlan.ind_reset == 0)
-    {
-        CONNECTION_EVENT(WLAN_REASON_INITIALIZED, NULL);
-    }
-#if CONFIG_WIFI_IND_RESET
-    wlan.ind_reset = 0;
-#endif
+    CONNECTION_EVENT(WLAN_REASON_INITIALIZED, NULL);
 }
 
 static void wlcm_process_mgmt_frame(void *data)
@@ -7060,17 +6971,6 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
             wlcm_d("got event: scan result");
             wlcm_process_scan_result_event(msg, &next);
             break;
-
-#if (CONFIG_WIFI_IND_RESET) && (CONFIG_WIFI_IND_DNLD)
-        case WIFI_EVENT_FW_HANG:
-            wlcm_d("got event: fw hang");
-            wlcm_process_fw_hang_event(msg, &next);
-            break;
-        case WIFI_EVENT_FW_RESET:
-            wlcm_d("got event: fw reset");
-            wlcm_process_fw_reset_event(msg, &next);
-            break;
-#endif
 
 #if CONFIG_WPA_SUPP
         case WIFI_EVENT_SURVEY_RESULT_GET:
@@ -7842,10 +7742,10 @@ int wlan_init(const uint8_t *fw_start_addr, const size_t size)
     }
 #endif
 
-#if (CONFIG_WIFI_IND_DNLD) && (CONFIG_WIFI_IND_RESET)
+#if CONFIG_WIFI_IND_RESET
     if (wifi_reset_in_progress() == true)
     {
-        ret = wifi_reinit(fw_start_addr, size, FW_RELOAD_SDIO_INBAND_RESET);
+        ret = wifi_reinit(fw_start_addr, size);
     }
     else
 #endif
@@ -8222,7 +8122,7 @@ int wlan_start(int (*cb)(enum wlan_event_reason reason, void *data))
         }
         reset_mutex_init = 1;
     }
-#if defined(RW610) || defined(IW610) || defined(SD8978) || defined(SD9177)
+
     if (!mon_thread_init)
     {
 
@@ -8269,7 +8169,6 @@ int wlan_start(int (*cb)(enum wlan_event_reason reason, void *data))
     {
         wlcm_e("Unable to create temperature monitor timer");
     }
-#endif
 #endif
 
     wlan.running = 1;
@@ -8343,19 +8242,6 @@ int wlan_start(int (*cb)(enum wlan_event_reason reason, void *data))
         return -WM_FAIL;
     }
 #endif
-#endif
-
-#if CONFIG_WIFI_IND_OOB_RESET
-#ifdef IR_OUTBAND_TRIGGER_GPIO
-    gpio_pin_config_t out_config = {kGPIO_DigitalOutput, 1, kGPIO_NoIntmode};
-
-#if defined(IOMUXC_GPIO_IR_OUTBAND_TRIGGER)
-    IOMUXC_SetPinMux(IOMUXC_GPIO_IR_OUTBAND_TRIGGER, /* GPIO_AD_B0_10 is configured as GPIO1_IO10 */
-                     0U);
-#endif
-    GPIO_PinInit(IR_OUTBAND_TRIGGER_GPIO, IR_OUTBAND_TRIGGER_GPIO_PIN, &out_config);
-#endif
-
 #endif
 
     wlan_wait_wlmgr_ready();
@@ -10535,6 +10421,28 @@ int wlan_imu_put_task_lock(void)
 }
 #endif
 
+#if !defined(RW610) && CONFIG_WIFI_RECOVERY
+void wlan_reset_async(void)
+{
+    struct wlan_message msg = {0};
+
+    (void)PRINTF("recovery_enable: wifi_fw_is_hang: %u, reset_in_progress:%u\r\n",
+                 wifi_fw_is_hang(), wifi_reset_in_progress());
+    /* Avoid repeatedly triggering recovery */
+    if (wifi_reset_in_progress())
+    {
+        return;
+    }
+
+    msg.data = NULL;
+    msg.id  = WIFI_RECOVERY_REQ;
+    if (OSA_MsgQPut((osa_msgq_handle_t)mon_thread_events, &msg) != KOSA_StatusSuccess)
+    {
+        (void)PRINTF("Failed to send wifi recovery msg to queue\r\n");
+    }
+}
+#endif
+
 void wlan_reset(cli_reset_option ResetOption)
 {
     if (OSA_MutexLock((osa_mutex_handle_t)reset_lock, 0) != WM_SUCCESS)
@@ -10714,13 +10622,15 @@ void wlan_reset(cli_reset_option ResetOption)
     }
 
     wifi_reset_set_state(false);
+#if CONFIG_WIFI_IND_RESET
+    wifi_reset_mode_set(0);
+#endif
     wlan_uap_bandcfg_recfg();
     OSA_MutexUnlock((osa_mutex_handle_t)reset_lock);
 
     wlcm_w("--- Done ---");
 }
 
-#if defined(RW610) || defined(IW610) || defined(SD9177) || defined(SD8978)
 #if CONFIG_HOST_SLEEP
 void wlan_hs_hanshake_cfg(bool skip)
 {
@@ -10832,7 +10742,6 @@ static void wlcmgr_mon_task(void * data)
         }
     }
 }
-#endif // RW610
 
 #if CONFIG_NCP_BRIDGE
 int wlan_stop_all_networks(void)
@@ -16192,7 +16101,7 @@ int wlan_host_set_sta_mac_filter(int filter_mode, int mac_count, unsigned char *
 #endif
 #endif
 
-#if (CONFIG_WIFI_IND_RESET) && (CONFIG_WIFI_IND_DNLD)
+#if CONFIG_WIFI_IND_RESET
 int wlan_set_indrst_cfg(const wlan_indrst_cfg_t *indrst_cfg)
 {
     if (!indrst_cfg || (indrst_cfg->ir_mode != 0 && indrst_cfg->ir_mode != 2
@@ -16204,7 +16113,6 @@ int wlan_set_indrst_cfg(const wlan_indrst_cfg_t *indrst_cfg)
     {
         return -WM_FAIL;
     }
-    wlan.ir_mode = indrst_cfg->ir_mode;
 
     return wifi_set_indrst_cfg(indrst_cfg, (mlan_bss_type)WLAN_BSS_TYPE_STA);
 }
@@ -16212,64 +16120,6 @@ int wlan_set_indrst_cfg(const wlan_indrst_cfg_t *indrst_cfg)
 int wlan_get_indrst_cfg(wlan_indrst_cfg_t *indrst_cfg)
 {
     return wifi_get_indrst_cfg(indrst_cfg, (mlan_bss_type)WLAN_BSS_TYPE_STA);
-}
-
-static int wlan_trigger_inband_ind_reset()
-{
-    return wifi_trigger_inband_indrst();
-}
-
-#if CONFIG_WIFI_IND_OOB_RESET
-static int wlan_trigger_oob_ind_reset()
-{
-    (void)wlan_ieeeps_off();
-
-    OSA_TimeDelay(1000);
-
-    (void)wlan_deepsleepps_off();
-
-    OSA_TimeDelay(1000);
-
-#ifdef IR_OUTBAND_TRIGGER_GPIO
-    GPIO_PinWrite(IR_OUTBAND_TRIGGER_GPIO, IR_OUTBAND_TRIGGER_GPIO_PIN, 0);
-
-    OSA_TimeDelay(10);
-
-    GPIO_PinWrite(IR_OUTBAND_TRIGGER_GPIO, IR_OUTBAND_TRIGGER_GPIO_PIN, 1);
-#endif
-    if (wifi_trigger_oob_indrst() != WM_SUCCESS)
-    {
-        (void)wlan_ieeeps_on(1);
-
-        OSA_TimeDelay(1000);
-
-        (void)wlan_deepsleepps_on();
-
-        OSA_TimeDelay(1000);
-
-        return -WM_FAIL;
-    }
-    else
-    {
-        return WM_SUCCESS;
-    }
-}
-#endif
-
-int wlan_independent_reset()
-{
-    if (wlan.ir_mode == 2)
-    {
-        return wlan_trigger_inband_ind_reset();
-    }
-#if CONFIG_WIFI_IND_OOB_RESET
-    else if (wlan.ir_mode == 1)
-    {
-        return wlan_trigger_oob_ind_reset();
-    }
-#endif
-
-    return -WM_FAIL;
 }
 #endif
 
