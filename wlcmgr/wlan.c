@@ -596,6 +596,11 @@ static struct
     uint8_t rssi_low_threshold;
 #endif
     bool internal : 1;
+#if CONFIG_WIFI_GET_LOG
+    /* Wi-Fi diagnostic statistics */
+    uint32_t diag_disc_count;
+    uint32_t diag_disc_timestamp;
+#endif
 } wlan;
 
 OSA_TASK_HANDLE_DEFINE(wlcmgr_mon_task_Handle);
@@ -688,6 +693,15 @@ static void dbg_lock_info(void)
 #if CONFIG_WLS_CSI_PROC
 t_u8 g_csi_event_for_wls;
 #endif
+
+static void wlan_diag_on_disconnect(void)
+{
+#if CONFIG_WIFI_GET_LOG
+    uint32_t count           = wlan.diag_disc_count;
+    wlan.diag_disc_count     = (count >= UINT32_MAX) ? 0U : (uint32_t)(count + 1U);
+    wlan.diag_disc_timestamp = (uint32_t)k_uptime_get_32();
+#endif
+}
 
 /*
  * Utility Functions
@@ -4675,6 +4689,8 @@ static void wlcm_process_link_loss_event(struct wifi_message *msg,
      * this as a connection attempt failure via do_connect_fail() and
      * proceed accordingly.
      */
+    wlan_diag_on_disconnect();
+
 #if CONFIG_WMSTATS
     g_wm_stats.wm_lloss++;
 #endif /* CONFIG_WMSTATS */
@@ -4814,6 +4830,8 @@ static void wlcm_process_disassoc_event(struct wifi_message *msg, enum cm_sta_st
      * this as a connection attempt failure via do_connect_fail() and
      * proceed accordingly.
      */
+    wlan_diag_on_disconnect();
+
 #if CONFIG_WPA2_ENTP
     if (wlan_get_prov_session() == PROV_ENTP_SESSION_ATTEMPT)
     {
@@ -4851,6 +4869,8 @@ static void wlcm_process_deauthentication_event(struct wifi_message *msg,
                                                 enum cm_sta_state *next,
                                                 struct wlan_network *network)
 {
+    wlan_diag_on_disconnect();
+
 #if CONFIG_WIFI_NM_WPA_SUPPLICANT
     struct netif *netif = net_get_sta_interface();
     struct wifi_connect_req_params params = {0};
@@ -12098,6 +12118,35 @@ int wlan_uap_get_log(wlan_pkt_stats_t *stats)
         return -WM_E_INVAL;
 
     return wifi_get_log(stats, MLAN_BSS_TYPE_UAP);
+}
+
+int wlan_get_diag(struct wlan_diag *diag)
+{
+    if (!diag)
+        return -WM_E_INVAL;
+
+    /* hw_exception_count: reserved, not yet supported by driver */
+    diag->hw_exception_count = 0U;
+
+    diag->disconnection_count = wlan.diag_disc_count;
+
+    /* Duration is only meaningful while disconnected and after at least
+     * one disconnect event has been recorded. */
+    if (is_sta_connected() || wlan.diag_disc_count == 0U)
+    {
+        diag->disconnection_dur_sec = 0U;
+    }
+    else
+    {
+        uint32_t now_ms   = (uint32_t)k_uptime_get_32();
+        /* Handle 32-bit wrap-around */
+        uint32_t delta_ms = (now_ms >= wlan.diag_disc_timestamp)
+                            ? (now_ms - wlan.diag_disc_timestamp)
+                            : ((UINT32_MAX - wlan.diag_disc_timestamp) + now_ms + 1U);
+        diag->disconnection_dur_sec = delta_ms / 1000U;
+    }
+
+    return WM_SUCCESS;
 }
 #endif
 
