@@ -2659,6 +2659,7 @@ int wifi_nxp_wpa_supp_get_capa(void *if_priv, struct wpa_driver_capa *capa)
         capa->flags |= WPA_DRIVER_FLAGS_AP;
         capa->flags |= WPA_DRIVER_FLAGS_AP_MLME;
         capa->flags |= WPA_DRIVER_FLAGS_AP_TEARDOWN_SUPPORT;
+        capa->flags |= WPA_DRIVER_FLAGS_DEAUTH_TX_STATUS;
         capa->flags |= WPA_DRIVER_FLAGS_AP_CSA;
         capa->flags2 |= WPA_DRIVER_FLAGS2_AP_SME;
     }
