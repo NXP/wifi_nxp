@@ -8097,7 +8097,6 @@ static void dump_wlan_auto_null_tx_usage(void)
     (void)PRINTF("                  If bss_type is not uAP, no need to input dst_mac\r\n");
     (void)PRINTF("    wlan-auto-null-tx sta stop\r\n");
 }
-#endif
 
 static void test_wlan_auto_null_tx(int argc, char **argv)
 {
@@ -8239,6 +8238,7 @@ static void test_wlan_auto_null_tx(int argc, char **argv)
 
     ret = wlan_auto_null_tx(&auto_null_tx, bss_type);
 }
+#endif
 #endif
 
 #if defined(RW610) && (CONFIG_ANT_DETECT)
