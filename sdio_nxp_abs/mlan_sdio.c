@@ -303,37 +303,11 @@ void sdio_drv_deinit(void)
 
 #if CONFIG_WIFI_IND_RESET && CONFIG_WIFI_IND_OOB_RESET
 #define DT_DRV_COMPAT nxp_wifi
-void sdio_oob_init(void)
-{
-#if DT_NODE_HAS_PROP(DT_DRV_INST(0), oob_gpios)
-    int err = 0;
-    struct gpio_dt_spec oob_reset = GPIO_DT_SPEC_GET(DT_DRV_INST(0), oob_gpios);
-
-    if (!gpio_is_ready_dt(&oob_reset))
-    {
-        sdio_e("Error: failed to configure oob reset %s pin %d", oob_reset.port->name,
-               oob_reset.pin);
-        return;
-    }
-
-    /* Configure reset gpio as output  */
-    err = gpio_pin_configure_dt(&oob_reset, GPIO_OUTPUT);
-    if (err)
-    {
-        sdio_e("Error %d: failed to configure oob reset  %s pin %d", err,
-               oob_reset.port->name, oob_reset.pin);
-        return;
-    }
-
-    (void)gpio_pin_set_dt(&oob_reset, 1);
-#endif
-}
-
 void sdio_oob_reset(void)
 {
-#if DT_NODE_HAS_PROP(DT_DRV_INST(0), oob_gpios)
+#if DT_NODE_HAS_PROP(DT_DRV_INST(0), sd_gpios)
     int err = 0;
-    struct gpio_dt_spec oob_reset = GPIO_DT_SPEC_GET(DT_DRV_INST(0), oob_gpios);
+    struct gpio_dt_spec oob_reset = GPIO_DT_SPEC_GET(DT_DRV_INST(0), sd_gpios);
 
     err = gpio_pin_set_dt(&oob_reset, 0);
     if (err) {

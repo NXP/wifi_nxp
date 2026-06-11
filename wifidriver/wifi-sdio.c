@@ -3779,10 +3779,6 @@ mlan_status sd_wifi_init(enum wlan_type type, const uint8_t *fw_start_addr, cons
 {
     mlan_status ret = MLAN_STATUS_SUCCESS;
 
-#if CONFIG_WIFI_IND_RESET
-    sdio_oob_init();
-#endif
-
     ret = sd_wifi_preinit();
 
     if (ret == MLAN_STATUS_SUCCESS)

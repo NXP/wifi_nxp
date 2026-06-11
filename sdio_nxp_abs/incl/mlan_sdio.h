@@ -135,7 +135,6 @@ t_void wlan_interrupt(mlan_adapter *pmadapter);
 mlan_status wlan_reset_fw(pmlan_adapter pmadapter);
 #if CONFIG_WIFI_IND_OOB_RESET
 void sdio_oob_reset(void);
-void sdio_oob_init(void);
 #endif
 #endif
 #endif /* _MLAN_SDIO_H */
