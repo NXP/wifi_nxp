@@ -8079,7 +8079,6 @@ static void test_wlan_sta_inactivityto(int argc, char **argv)
 }
 #endif
 
-#if (CONFIG_WIFI_RESET)
 #ifdef RW610
 static void test_wlan_get_temperature(int argc, char **argv)
 {
@@ -8246,7 +8245,6 @@ static void test_wlan_auto_null_tx(int argc, char **argv)
 
     ret = wlan_auto_null_tx(&auto_null_tx, bss_type);
 }
-#endif
 #endif
 
 #if defined(RW610) && (CONFIG_ANT_DETECT)
