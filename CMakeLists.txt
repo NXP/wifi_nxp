@@ -379,7 +379,8 @@ string(JOIN "" NXP_WIFIDRIVER_WIFI_FILTER
        ".*\\.wifi_drv_tx_task|"
        ".*\\.wifi_add_to_bypassq|"
        ".*\\.wifi_low_level_output|"
-       ".*\\.wifi_get_outbuf"
+       ".*\\.wifi_get_outbuf|"
+       ".*\\.wifi_wmm_get_packet_cnt"
 )
 
 zephyr_code_relocate(FILES wifidriver/wifi.c
@@ -476,11 +477,20 @@ string(JOIN "" NXP_WIFIDRIVER_WIFI_SDIO_FILTER
        ".*\\.sg_data_total_len_tx|"
        ".*\\.sg_data_tx_prepare|"
        ".*\\.wifi_send_fw_data_sg|"
-       ".*\\.wlan_xmit_pkt_sg"
+       ".*\\.wlan_xmit_pkt_sg|"
+       ".*\\.wlan_xmit_bypass_pkt|"
+       ".*\\.wifi_send_fw_data"
 )
 
 zephyr_code_relocate(FILES wifidriver/wifi-sdio.c
                      FILTER "${NXP_WIFIDRIVER_WIFI_SDIO_FILTER}"
+                     LOCATION ${QUICK_ACCESS_CODE_AREA} NOKEEP)
+
+string(JOIN "" NXP_WIFIDRIVER_SDIO_FILTER
+       ".*\\.calculate_sdio_write_params"
+)
+zephyr_code_relocate(FILES wifidriver/sdio.c
+                     FILTER "${NXP_WIFIDRIVER_SDIO_FILTER}"
                      LOCATION ${QUICK_ACCESS_CODE_AREA} NOKEEP)
 
 string(JOIN "" NXP_MLAN_SDIO_FILTER
