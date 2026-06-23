@@ -336,6 +336,7 @@ static void wlan_rf_band_get(int argc, char *argv[])
     }
 }
 
+#ifdef RW610
 static void dump_wlan_set_rf_xtal_usage(void)
 {
     (void)PRINTF("Usage:\r\n");
@@ -410,6 +411,7 @@ static void wlan_rf_xtal_get(int argc, char *argv[])
         dump_wlan_get_rf_xtal_usage();
     }
 }
+#endif
 
 static void dump_wlan_set_bandwidth_usage(void)
 {
@@ -1603,8 +1605,10 @@ static struct cli_command wlan_test_mode_commands[] = {
     {"wlan-get-rf-rx-antenna", NULL, wlan_rf_rx_antenna_get},
     {"wlan-set-rf-band", "<band>", wlan_rf_band_set},
     {"wlan-get-rf-band", NULL, wlan_rf_band_get},
+#ifdef RW610
     {"wlan-set-rf-xtal", "<xtal_cal>", wlan_rf_xtal_set},
     {"wlan-get-rf-xtal", NULL, wlan_rf_xtal_get},
+#endif
     {"wlan-set-rf-bandwidth", "<bandwidth>", wlan_rf_bandwidth_set},
     {"wlan-get-rf-bandwidth", NULL, wlan_rf_bandwidth_get},
     {"wlan-set-rf-channel", "<channel>", wlan_rf_channel_set},
