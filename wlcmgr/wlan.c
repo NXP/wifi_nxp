@@ -94,7 +94,6 @@
 
 #if CONFIG_ROAMING
 #define WLAN_ROAMING_COOLDOWN 2000
-#define WLAN_ROAMING_RSSI_DEFAULT_THRESHOLD -70
 #endif
 
 #define WL_ID_CONNECT      "wifi_connect"
@@ -6937,12 +6936,12 @@ static void roaming_subscribe_process(void)
     }
 }
 
-static void roaming_report_process(struct wifi_message *msg, enum wifi_event event)
+static void roaming_report_process(void)
 {
     if (!wlan.roaming_report.subscribed)
     {
         wlcm_d("roaming_report: stale event, drop");
-        goto free_data;
+        return;
     }
 
     /* De-subscribe both from FW */
@@ -6952,26 +6951,17 @@ static void roaming_report_process(struct wifi_message *msg, enum wifi_event eve
     {
         wlcm_d("roaming_report: de-subscribe cmd failed, disabling");
         wlan.roaming_report.bitmap = 0;
-        goto free_data;
+        return;
     }
     wlan.roaming_report.subscribed = false;
     wlcm_d("roaming_report: de-subscribed");
 
-    /* Deliver signal change */
-    t_s16 rssi;
-    if (event == WIFI_EVENT_RSSI_LOW)
-    {
-        rssi = *(t_s16 *)msg->data;
-    }
-    else
-    {
-        rssi = WLAN_ROAMING_RSSI_DEFAULT_THRESHOLD;
-    }
-    wlcm_d("roaming_report: signal_change rssi=%d", rssi);
-
 #if CONFIG_WIFI_NM_WPA_SUPPLICANT
-    wm_wifi.supp_if_callbk_fns->signal_change_callbk_fn(
-        wm_wifi.if_priv, rssi);
+    if (wm_wifi.supp_if_callbk_fns != NULL &&
+        wm_wifi.supp_if_callbk_fns->signal_change_callbk_fn != NULL)
+    {
+        wm_wifi.supp_if_callbk_fns->signal_change_callbk_fn(wm_wifi.if_priv);
+    }
 #else
     wlcm_process_rssi_low_event();
 #endif
@@ -6980,16 +6970,6 @@ static void roaming_report_process(struct wifi_message *msg, enum wifi_event eve
     if (!OSA_TimerIsRunning((osa_timer_handle_t)wlan.roaming_report.roaming_timer))
     {
         (void)OSA_TimerActivate((osa_timer_handle_t)wlan.roaming_report.roaming_timer);
-    }
-
-free_data:
-    if (msg->data != NULL)
-    {
-#if !CONFIG_MEM_POOLS
-        OSA_MemoryFree(msg->data);
-#else
-        OSA_MemoryPoolFree(buf_32_MemoryPool, msg->data);
-#endif
     }
 }
 #endif
@@ -7181,7 +7161,7 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
         case WIFI_EVENT_RSSI_LOW:
             wlcm_d("got event: rssi low");
 #if CONFIG_ROAMING
-            roaming_report_process(msg, WIFI_EVENT_RSSI_LOW);
+            roaming_report_process();
 #else
             CONNECTION_EVENT(WLAN_REASON_RSSI_LOW, NULL);
 #endif
@@ -7189,7 +7169,7 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
         case WIFI_EVENT_SNR_LOW:
             wlcm_d("got event: SNR low");
 #if CONFIG_ROAMING
-            roaming_report_process(msg, WIFI_EVENT_SNR_LOW);
+            roaming_report_process();
 #else
             CONNECTION_EVENT(WLAN_REASON_RSSI_LOW, NULL);
 #endif
