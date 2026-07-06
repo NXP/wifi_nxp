@@ -277,7 +277,7 @@ static t_u16 scan_channel_gap = (t_u16)SCAN_CHANNEL_GAP_VALUE;
 #endif
 
 #if (CONFIG_11K) || (CONFIG_11V)
-#define NEIGHBOR_REQ_TIMEOUT (60 * 1000)
+#define NEIGHBOR_REQ_TIMEOUT (10 * 1000)
 #endif
 
 #if CONFIG_11R
@@ -4388,7 +4388,19 @@ static void wlcm_process_neighbor_list_report_event(struct wifi_message *msg,
     t_u8 *bssid                               = NULL;
     wlan_nlist_report_param *pnlist_rep_param = (wlan_nlist_report_param *)msg->data;
 
-    wlan.roam_reassoc = false;
+    if (msg->reason == WIFI_EVENT_REASON_FAILURE)
+    {
+        wlcm_d("11K/11V neighbor report failed, clearing roam state");
+#if CONFIG_ROAMING
+        if (wlan.roam_reassoc == true)
+        {
+            wlan.roam_reassoc = false;
+        }
+#endif
+        wlan.neighbor_req = false;
+        (void)OSA_TimerDeactivate((osa_timer_handle_t)wlan.neighbor_req_timer);
+        return;
+    }
 
     if (is_state(CM_STA_IDLE) || (pnlist_rep_param == NULL))
     {
@@ -8048,6 +8060,13 @@ static void neighbor_req_timer_cb(osa_timer_arg_t arg)
     {
         wlan.neighbor_req = false;
     }
+#if CONFIG_ROAMING
+    if (wlan.roam_reassoc == true)
+    {
+        wlan.roam_reassoc = false;
+        wlcm_d("neighbor req timeout, clearing roam state");
+    }
+#endif
 }
 #endif
 
