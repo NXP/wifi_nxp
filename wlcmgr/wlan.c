@@ -10756,16 +10756,17 @@ void wlan_reset(cli_reset_option ResetOption)
             wifi_set_rx_status(WIFI_DATA_RUNNING);
             wifi_tx_block_cnt = 0;
             wifi_rx_block_cnt = 0;
+
+            wlan_uap_bandcfg_recfg();
         }
+
+        wifi_reset_set_state(false);
+#if CONFIG_WIFI_IND_RESET
+        wifi_reset_mode_set(0);
+#endif
     }
 
-    wifi_reset_set_state(false);
-#if CONFIG_WIFI_IND_RESET
-    wifi_reset_mode_set(0);
-#endif
-    wlan_uap_bandcfg_recfg();
     OSA_MutexUnlock((osa_mutex_handle_t)reset_lock);
-
     wlcm_w("--- Done ---");
 }
 
