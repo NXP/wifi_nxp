@@ -7819,6 +7819,35 @@ static int wifi_wakeup_card_cb(osa_rw_lock_t *plock, unsigned int wait_time)
     return WM_SUCCESS;
 }
 
+
+#if CONFIG_EXT_ANT_GAIN
+static void wlan_init_ext_ant_gain(void)
+{
+#ifdef __ZEPHYR__
+#if DT_NODE_EXISTS(DT_NODELABEL(wifi_antenna))
+#define WIFI_ANT_NODE DT_NODELABEL(wifi_antenna)
+#define WIFI_GAIN_2G  ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_2ghz, 0))
+#define WIFI_GAIN_SB1 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb1, 0))
+#define WIFI_GAIN_SB2 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb2, 0))
+#define WIFI_GAIN_SB3 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb3, 0))
+
+    int8_t gains[WIFI_EXT_ANT_GAIN_MAX_SUBBAND];
+
+    (void)memset(&gains[0], 0, sizeof(gains));
+    gains[0] = WIFI_GAIN_2G;
+    gains[1] = WIFI_GAIN_SB1;
+    gains[2] = WIFI_GAIN_SB2;
+    gains[3] = WIFI_GAIN_SB3;
+
+    if (WM_SUCCESS != wlan_set_ext_ant_gain(gains, WIFI_EXT_ANT_GAIN_MAX_SUBBAND))
+    {
+        (void)wlcm_e("Antenna gain set failed");
+    }
+#endif
+#endif //__ZEPHYR__
+}
+#endif
+
 int wlan_init(const uint8_t *fw_start_addr, const size_t size)
 {
     int ret;
@@ -7947,6 +7976,10 @@ int wlan_init(const uint8_t *fw_start_addr, const size_t size)
 
 #if (CONFIG_CSI) && (CONFIG_CSI_AMI)
     wlan_init_ami_cfg();
+#endif
+
+#if CONFIG_EXT_ANT_GAIN
+    wlan_init_ext_ant_gain();
 #endif
 
     return ret;
