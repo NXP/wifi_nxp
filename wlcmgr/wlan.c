@@ -10143,9 +10143,15 @@ bool is_sta_connected(void)
 bool is_sta_ipv4_connected(void)
 {
 #if CONFIG_WIFI_NM_WPA_SUPPLICANT
+    bool ret = false;
     int ip = 0;
-    net_get_if_ip_addr(&ip, net_get_sta_handle());
-    return (ip == 0 ? false : true);
+
+    if (is_sta_connected()) {
+        net_get_if_ip_addr(&ip, net_get_sta_handle());
+        ret = (ip != 0);
+    }
+
+    return ret;
 #else
     return (wlan.sta_ipv4_state == CM_STA_CONNECTED);
 #endif
