@@ -640,6 +640,10 @@ extern "C" {
 #endif
 #endif
 
+#if CONFIG_NXP_WIFI_CORE_TASK_STACK_SIZE
+#define CONFIG_WIFI_CORE_STACK_SIZE CONFIG_NXP_WIFI_CORE_TASK_STACK_SIZE
+#endif
+
 #ifdef __cplusplus
 }
 #endif
