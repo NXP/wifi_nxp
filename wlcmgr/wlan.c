@@ -2625,7 +2625,6 @@ static int start_association(struct wlan_network *network, struct wifi_scan_resu
     bool is_ft                  = false;
 
     wlcm_d("starting association to \"%s\"", network->name);
-    wlan.roam_reassoc = false;
     ret               = configure_security(network, res);
     if (ret != 0)
     {
@@ -3144,9 +3143,18 @@ static void wlcm_process_scan_result_event(struct wifi_message *msg, enum cm_sta
         {
             if (wlan.sta_state == CM_STA_CONNECTED)
             {
-                wlcm_d("SM: returned to %s", dbg_sta_state_name(*next));
-                handle_scan_results();
+                if (msg->reason == WIFI_EVENT_REASON_SUCCESS)
+                {
+                    handle_scan_results();
+                }
+#if CONFIG_ROAMING
+                else
+                {
+                    wlan.roam_reassoc = false;
+                }
+#endif
                 *next = wlan.sta_state;
+                wlcm_d("SM: returned to %s", dbg_sta_state_name(*next));
                 return;
             }
         }
@@ -3952,11 +3960,6 @@ static void wlcm_process_authentication_event(struct wifi_message *msg,
     int ret         = 0;
 #endif
     void *if_handle = NULL;
-#if !CONFIG_WIFI_NM_WPA_SUPPLICANT
-#if CONFIG_WPA_SUPP
-    struct netif *netif = net_get_sta_interface();
-#endif
-#endif
 
 #if CONFIG_WPS2
     if (wlan_get_prov_session() == PROV_WPS_SESSION_ATTEMPT)
@@ -4030,19 +4033,8 @@ static void wlcm_process_authentication_event(struct wifi_message *msg,
 #if CONFIG_BG_SCAN
             wlan.bgscan_attempt = 0;
 #endif
-#if !CONFIG_WIFI_NM_WPA_SUPPLICANT
-#if CONFIG_WPA_SUPP
-            OSA_TimerDeactivate((osa_timer_handle_t)wlan.supp_status_timer);
-            wlan.status_timeout = 0;
 
-            wpa_supp_network_status(netif, network);
-#endif
-#endif
-
-#if CONFIG_WPA_SUPP
-#if CONFIG_11R
-            wlan.same_ess = wifi_same_ess_ft();
-#endif
+#if CONFIG_ROAMING
             wlan.roam_reassoc = false;
 #endif
             if (wlan.same_ess == true)
@@ -4184,19 +4176,14 @@ static void wlcm_process_authentication_event(struct wifi_message *msg,
 
 #if CONFIG_ROAMING && !CONFIG_WIFI_NM_WPA_SUPPLICANT
 /** Try to roaming if enabled based on priority:
- * 1. 11R roaming (full channel scan)
- * 2. 11K roaming
- * 3. 11V roaming
- * 4. Legacy roaming (full channel scan)
+ * 1. 11K roaming
+ * 2. 11V roaming
+ * 3. Legacy roaming (full channel scan)
  */
 static void wlcm_process_rssi_low_event(void)
 {
-#if CONFIG_BG_SCAN || CONFIG_11K || CONFIG_11V
     int ret;
-#endif
-#if CONFIG_BG_SCAN || CONFIG_11K || CONFIG_11V || CONFIG_11R
     struct wlan_network *network;
-#endif
 
     if (!wlan_get_roaming_status())
     {
@@ -4204,7 +4191,6 @@ static void wlcm_process_rssi_low_event(void)
         return;
     }
 
-#if CONFIG_BG_SCAN || CONFIG_11K || CONFIG_11V || CONFIG_11R
     if (wlan.cur_network_idx < 0 || wlan.cur_network_idx >= WLAN_MAX_KNOWN_NETWORKS)
     {
         wlcm_d("wlcm_process_rssi_low_event cur network idx invalid");
@@ -4212,33 +4198,21 @@ static void wlcm_process_rssi_low_event(void)
     }
 
     network = &wlan.networks[wlan.cur_network_idx];
-#endif
-#if CONFIG_11R
-    if (wlan.roam_reassoc == false)
-    {
-        wlan.ft_bss = false;
-        if ((network->ft_psk | network->ft_1x | network->ft_sae) == 1U)
-        {
-            wlan.ft_bss = true;
-            wlan.roam_reassoc = true;
 
-#if CONFIG_BG_SCAN
-            ret = wifi_config_bgscan_and_rssi(network->ssid);
-            if (ret == WM_SUCCESS)
-            {
-                wlcm_d("bgscan config successful");
-                return;
-            }
-#endif
-            wlan.roam_reassoc = false;
-        }
-    }
-    else
+    if (wlan.roam_reassoc == true)
     {
-        wlcm_d("11R Roaming already in progress");
+        wlcm_d("Roaming already in progress");
         return;
     }
-#endif
+
+    wlan.roam_reassoc = true;
+
+#if CONFIG_11R
+    if (network->ft_psk || network->ft_1x || network->ft_sae)
+    {
+        wlan.ft_bss = true;
+    }
+#endif /* CONFIG_11R */
 
 #if CONFIG_11K
     if (network->neighbor_report_supported == true &&
@@ -4268,23 +4242,35 @@ static void wlcm_process_rssi_low_event(void)
     }
 #endif /* CONFIG_11V */
 
-    if (wlan.roam_reassoc == false)
-    {
-        wlan.roam_reassoc = true;
-#if CONFIG_BG_SCAN
-        ret = wifi_config_bgscan_and_rssi(network->ssid);
-        if (ret == WM_SUCCESS)
-        {
-            wlcm_d("bgscan config successful");
-            return;
-        }
+    ret = wifi_send_scan_cmd((t_u8)BSS_INFRASTRUCTURE, NULL, network->ssid, 1, 0,
+                                NULL, 0,
+#if CONFIG_SCAN_WITH_RSSIFILTER
+                                wlan.roaming_report.rssi_low_threshold,
 #endif
-        wlan.roam_reassoc = false;
-    }
-    else
+#if CONFIG_SCAN_CHANNEL_GAP
+                                scan_channel_gap,
+#endif
+                                false, false);
+    if (ret == WM_SUCCESS)
     {
-        wlcm_d("Roaming already in progress");
+        wlcm_d("Sent full channel scan request");
+        return;
     }
+
+    /** Error handling
+     * If it reaches here, it means that roaming is not possible.
+     * Failed to send 11K neighbor request, 11V bss transition query,
+     * or full channel scan request.
+     * So, need to reset roaming state.
+     */
+    wlcm_d("Failed to send request for roaming");
+#if CONFIG_11R
+    if (network->ft_psk || network->ft_1x || network->ft_sae)
+    {
+        wlan.ft_bss = false;
+    }
+#endif /* CONFIG_11R */
+    wlan.roam_reassoc = false;
 }
 #endif
 
@@ -4416,6 +4402,9 @@ static void wlcm_process_neighbor_list_report_event(struct wifi_message *msg,
     if (is_state(CM_STA_IDLE) || (pnlist_rep_param == NULL))
     {
         wlcm_d("ignoring neighbor list report event in idle state");
+#if CONFIG_ROAMING
+        wlan.roam_reassoc = false;
+#endif
         return;
     }
 
@@ -4460,7 +4449,6 @@ static void wlcm_process_neighbor_list_report_event(struct wifi_message *msg,
         wlan.ft_bss = true;
     }
 #endif
-    wlan.roam_reassoc = true;
     ret = wifi_send_scan_cmd((t_u8)BSS_INFRASTRUCTURE, bssid, network->ssid, 1, pnlist_rep_param->num_channels,
                              chan_list, 0,
 #if CONFIG_SCAN_WITH_RSSIFILTER
@@ -4476,7 +4464,9 @@ static void wlcm_process_neighbor_list_report_event(struct wifi_message *msg,
 #if CONFIG_11R
         wlan.ft_bss = false;
 #endif
+#if CONFIG_ROAMING
         wlan.roam_reassoc = false;
+#endif
     }
 
     if (pnlist_rep_param != NULL)
