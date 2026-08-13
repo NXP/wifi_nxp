@@ -13588,7 +13588,6 @@ int wlan_set_roaming(const uint8_t bitmap,
     wlan.roaming_report.bitmap = bitmap;
     wlan.roaming_report.rssi_low_threshold = rssi_low_threshold;
     wlan.roaming_report.snr_low_threshold = snr_low_threshold;
-    wifi_config_roaming((int)bitmap, rssi_low_threshold);
 
     /* Post WIFI_EVENT_ROAMING_TRIGGER to wlcmgr */
     (void)wifi_event_completion(WIFI_EVENT_ROAMING_TRIGGER,
