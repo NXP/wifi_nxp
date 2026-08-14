@@ -88,6 +88,10 @@ int sdio_drv_write(uint32_t addr, uint32_t fn, uint32_t bcnt, uint32_t bsize, ui
         (void)sdio_drv_creg_write(IO_ABORT, 0, 0x01, &sd_status);
         /* issue terminate CMD53 */
         (void)sdio_drv_creg_write(HOST_TO_CARD_EVENT_REG, 1, HOST_TERM_CMD53, &sd_status);
+#if defined(SD9177)
+        /* This is a WAR, TODO: RCA for sdio failure is needed */
+        OSA_TimeDelay(1);
+#endif
     } while (sd_retry++ < MAX_WRITE_IOMEM_RETRY);
 
     return 0;

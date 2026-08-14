@@ -239,8 +239,7 @@ int sdio_init(void)
                 ret = sdio_drv_read(0x10000, 1, rd_len, 8, buf);
                 if (!ret)
                 {
-                    sdio_io_e(
-                        "SDIO read failed");
+                    sdio_io_e("SDIO read failed");
                     return -1;
                 }
             }
