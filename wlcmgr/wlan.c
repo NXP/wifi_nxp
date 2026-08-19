@@ -277,9 +277,6 @@ void (*wlan_hs_notify_cb)(void) = NULL;
 static t_u16 scan_channel_gap = (t_u16)SCAN_CHANNEL_GAP_VALUE;
 #endif
 
-#if (CONFIG_11K) || (CONFIG_11V)
-#define NEIGHBOR_REQ_TIMEOUT (10 * 1000)
-#endif
 
 #if CONFIG_11R
 #if CONFIG_WPA_SUPP
@@ -601,10 +598,6 @@ static struct
 #if CONFIG_11K
     bool enable_11k : 1;
     wlan_rrm_scan_cb_param rrm_scan_cb_param;
-#endif
-#if (CONFIG_11K) || (CONFIG_11V)
-    OSA_TIMER_HANDLE_DEFINE(neighbor_req_timer);
-    bool neighbor_req : 1;
 #endif
 #if (CONFIG_11K) || (CONFIG_11V)
     wlan_nlist_report_param nlist_rep_param;
@@ -4363,14 +4356,6 @@ static void wlcm_process_neighbor_list_report_event(struct wifi_message *msg,
         return;
     }
 
-#if CONFIG_11K
-    if (pnlist_rep_param->nlist_mode == WLAN_NLIST_11K)
-    {
-        wlan.neighbor_req = false;
-        (void)OSA_TimerDeactivate((osa_timer_handle_t)wlan.neighbor_req_timer);
-    }
-#endif
-
     wlan_sort_nlist_channels(pnlist_rep_param);
 #if !CONFIG_WIFI_NM_WPA_SUPPLICANT
     ret = wlan_11k_roam();
@@ -4402,8 +4387,6 @@ static void wlcm_process_neighbor_list_report_event(struct wifi_message *msg,
             wlan.roam_reassoc = false;
         }
 #endif
-        wlan.neighbor_req = false;
-        (void)OSA_TimerDeactivate((osa_timer_handle_t)wlan.neighbor_req_timer);
         return;
     }
 
@@ -4415,22 +4398,6 @@ static void wlcm_process_neighbor_list_report_event(struct wifi_message *msg,
 #endif
         return;
     }
-
-#if CONFIG_11K
-    if (pnlist_rep_param->nlist_mode == WLAN_NLIST_11K)
-    {
-        wlan.neighbor_req = false;
-        (void)OSA_TimerDeactivate((osa_timer_handle_t)wlan.neighbor_req_timer);
-    }
-#endif
-
-#if CONFIG_11V
-    if ((pnlist_rep_param->nlist_mode == WLAN_NLIST_11V) || (pnlist_rep_param->nlist_mode == WLAN_NLIST_11V_PREFERRED))
-    {
-        wlan.neighbor_req = false;
-        (void)OSA_TimerDeactivate((osa_timer_handle_t)wlan.neighbor_req_timer);
-    }
-#endif
 
     wlan_sort_nlist_channels(pnlist_rep_param);
     memcpy(&wlan.nlist_rep_param, pnlist_rep_param, sizeof(wlan_nlist_report_param));
@@ -8155,23 +8122,6 @@ static void supp_status_timer_cb(osa_timer_arg_t arg)
 #endif
 #endif
 
-#if (CONFIG_11K) || (CONFIG_11V)
-static void neighbor_req_timer_cb(osa_timer_arg_t arg)
-{
-    if (wlan.neighbor_req == true)
-    {
-        wlan.neighbor_req = false;
-    }
-#if CONFIG_ROAMING
-    if (wlan.roam_reassoc == true)
-    {
-        wlan.roam_reassoc = false;
-        wlcm_d("neighbor req timeout, clearing roam state");
-    }
-#endif
-}
-#endif
-
 #if CONFIG_11R
 #if CONFIG_WPA_SUPP
 static void ft_roam_timer_cb(osa_timer_arg_t arg)
@@ -8437,16 +8387,6 @@ int wlan_start(int (*cb)(enum wlan_event_reason reason, void *data))
     memset(&wlan.nbr_rpt, 0x00, sizeof(wlan_rrm_neighbor_report_t));
 #endif
 
-#if (CONFIG_11K) || (CONFIG_11V)
-    status = OSA_TimerCreate((osa_timer_handle_t)wlan.neighbor_req_timer, MSEC_TO_TICK(NEIGHBOR_REQ_TIMEOUT),
-                          &neighbor_req_timer_cb, NULL, KOSA_TimerOnce, OSA_TIMER_NO_ACTIVATE);
-    if (status != KOSA_StatusSuccess)
-    {
-        wlcm_e("Unable to create neighbor request timer");
-        return ret;
-    }
-#endif
-
 #if CONFIG_11R
 #if CONFIG_WPA_SUPP
     status = OSA_TimerCreate((osa_timer_handle_t)wlan.ft_roam_timer, MSEC_TO_TICK(FT_ROAM_TIMEOUT),
@@ -8601,15 +8541,6 @@ int wlan_stop(void)
         return WLAN_ERROR_STATE;
     }
 #endif
-#endif
-
-#if (CONFIG_11K) || (CONFIG_11V)
-    status = OSA_TimerDestroy((osa_timer_handle_t)wlan.neighbor_req_timer);
-    if (status != KOSA_StatusSuccess)
-    {
-        wlcm_w("failed to delete neighbor req timer: %d.", ret);
-        return WLAN_ERROR_STATE;
-    }
 #endif
 
 #if CONFIG_11R
@@ -13364,11 +13295,6 @@ int wlan_host_11k_neighbor_req(const char *ssid)
 #else
     ret = wifi_host_11k_neighbor_req(ssid);
 #endif
-    if (ret == WM_SUCCESS)
-    {
-        wlan.neighbor_req = true;
-        (void)OSA_TimerActivate((osa_timer_handle_t)wlan.neighbor_req_timer);
-    }
     return ret;
 }
 #endif
@@ -13398,11 +13324,6 @@ int wlan_host_11v_bss_trans_query(t_u8 query_reason)
 #endif
 #else
     ret = wifi_host_11v_bss_trans_query(query_reason);
-    if (ret == WM_SUCCESS)
-    {
-        wlan.neighbor_req = true;
-        (void)OSA_TimerActivate((osa_timer_handle_t)wlan.neighbor_req_timer);
-    }
     return ret;
 #endif
 }
