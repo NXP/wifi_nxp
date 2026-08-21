@@ -7871,7 +7871,7 @@ static void wlan_init_ext_ant_gain(void)
 
     if (WM_SUCCESS != wlan_set_ext_ant_gain(gains, WIFI_EXT_ANT_GAIN_MAX_SUBBAND))
     {
-        (void)wlcm_e("Antenna gain set failed");
+        wlcm_e("Antenna gain set failed");
     }
 #endif
 #endif //__ZEPHYR__
