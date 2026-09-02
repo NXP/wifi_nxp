@@ -7058,12 +7058,6 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
         case CM_STA_USER_REQUEST_DISCONNECT:
 #if CONFIG_WPA_SUPP
             nxp_supp_disconnect((void *)netif);
-#else
-            if ((network->role == WLAN_BSS_ROLE_STA) &&
-                (network->security.type != WLAN_SECURITY_NONE && network->security.type != WLAN_SECURITY_WEP_OPEN))
-            {
-                wifi_send_clear_wpa_psk((int)network->role, network->ssid);
-            }
 #endif
             if (wlan.cur_network_idx >= WLAN_MAX_KNOWN_NETWORKS)
             {
@@ -7076,6 +7070,13 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
             }
 
             wlcm_request_disconnect(&next, network);
+#if !CONFIG_WPA_SUPP
+            if ((network->role == WLAN_BSS_ROLE_STA) &&
+                (network->security.type != WLAN_SECURITY_NONE && network->security.type != WLAN_SECURITY_WEP_OPEN))
+            {
+                wifi_send_clear_wpa_psk((int)network->role, network->ssid);
+            }
+#endif
             break;
 
         case CM_STA_USER_REQUEST_SCAN:
