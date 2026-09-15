@@ -9669,6 +9669,16 @@ void wifi_ftm_process_event(void *p_data)
             wifi_d("WLS_SUB_EVENT_ANQP_RESP_RECEIVED\n");
             PRINTF("\nFTM Session Failed!\r\n");
             break;
+        case WLS_SUB_EVENT_DISTANCE:
+            distance = ftm_event->e.ftm_distance.distance / 256.0f;
+            wifi_d("================================\r\n");
+            wifi_d("FTM distance report (MAC %02X:%02X:%02X:%02X:%02X:%02X)\r\n",
+                   ftm_event->e.ftm_distance.mac[0], ftm_event->e.ftm_distance.mac[1],
+                   ftm_event->e.ftm_distance.mac[2], ftm_event->e.ftm_distance.mac[3],
+                   ftm_event->e.ftm_distance.mac[4], ftm_event->e.ftm_distance.mac[5]);
+            wifi_d("TSF: %x\r\n", ftm_event->e.ftm_distance.meas_start_tsf);
+            wifi_d("distance: %.2f meters\r\n", distance);
+            break;
         default:
             wifi_d("[ERROR] Unknown sub event\n");
             break;

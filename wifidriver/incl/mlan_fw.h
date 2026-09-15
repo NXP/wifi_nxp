@@ -1791,6 +1791,7 @@ typedef enum _ENH_PS_MODES
 #define WLS_SUB_EVENT_ANQP_RESP_RECEIVED 3
 #define WLS_SUB_EVENT_RTT_RESULTS        4
 #define WLS_SUB_EVENT_FTM_FAIL           5
+#define WLS_SUB_EVENT_DISTANCE           6
 
 #endif
 
@@ -7501,6 +7502,17 @@ typedef MLAN_PACK_START struct _wls_subevent_ftm_complete
     t_u32 meas_start_tsf;
 } MLAN_PACK_END wls_subevent_ftm_complete_t;
 
+/**Structure for FTM distance subevent*/
+typedef MLAN_PACK_START struct wls_subevent_ftm_distance
+{
+    /** distance in 32.8 meters */
+    t_u32 distance;
+    /** MAC address of the responder */
+    t_u8 mac[ETH_ALEN];
+    /** Measure start timestamp */
+    t_u32 meas_start_tsf;
+} MLAN_PACK_END wls_subevent_ftm_distance_t;
+
 /** Structure for FTM events*/
 typedef MLAN_PACK_START struct _wls_event_t
 {
@@ -7520,6 +7532,7 @@ typedef MLAN_PACK_START struct _wls_event_t
     {
         /** FTM Complete Sub event*/
         wls_subevent_ftm_complete_t ftm_complete;
+        wls_subevent_ftm_distance_t ftm_distance;
     } e;
 } MLAN_PACK_END wls_event_t;
 
