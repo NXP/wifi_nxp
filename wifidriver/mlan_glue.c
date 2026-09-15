@@ -9467,8 +9467,8 @@ int wifi_roaming_clear_subscribe(void)
 #endif
 
 #if CONFIG_11MC
-static location_cfg_info_t g_ftm_location_cfg;
-static location_civic_rep_t g_ftm_civic_cfg;
+location_cfg_info_t g_ftm_location_cfg;
+location_civic_rep_t g_ftm_civic_cfg;
 
 void wlan_civic_ftm_cfg(location_civic_rep_t *ftm_civic_cfg)
 {
@@ -9534,7 +9534,9 @@ void wlan_dot11mc_ftm_cfg(void *p_buf, ftm_11mc_nego_cfg_t *ftm_11mc_nego_cfg)
         cmd->size += (cfg_11mc->civic_tlv.len + sizeof(t_u32)) + sizeof(t_u16);
     }
 
-    cmd->size = wlan_cpu_to_le16(cmd->size);
+    cmd->size                  = wlan_cpu_to_le16(cmd->size);
+    g_ftm_location_cfg.lci_req = 0;
+    g_ftm_civic_cfg.civic_req  = 0;
 }
 #endif
 

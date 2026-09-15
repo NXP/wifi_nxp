@@ -6507,6 +6507,10 @@ int wlan_ftm_location_cfg(location_cfg_info_t *ftm_location_cfg);
  * \return -WM_FAIL if failed.
  */
 int wlan_ftm_civic_cfg(location_civic_rep_t *ftm_civic_cfg);
+
+extern location_cfg_info_t g_ftm_location_cfg;
+extern location_civic_rep_t g_ftm_civic_cfg;
+
 #endif
 
 #if CONFIG_WPA_SUPP

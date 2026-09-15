@@ -4784,6 +4784,10 @@ static void wlcm_process_link_loss_event(struct wifi_message *msg,
             *next = CM_STA_IDLE;
         }
 
+#if CONFIG_11MC
+        g_ftm_civic_cfg.civic_req = 0;
+        g_ftm_location_cfg.lci_req = 0;
+#endif
         CONNECTION_EVENT(WLAN_REASON_LINK_LOST, NULL);
 #if CONFIG_ECSA
         wrapper_clear_media_connected_event();
@@ -8508,6 +8512,7 @@ int wlan_stop(void)
     int check_interval  = 200;  /* millisecs */
     int num_iterations  = total_wait_time / check_interval;
 #endif
+
     if (wlan.status != WLCMGR_ACTIVATED)
     {
         wlcm_e("cannot stop wlcmgr. unexpected status: %d", wlan.status);
@@ -8658,6 +8663,10 @@ int wlan_stop(void)
 
 #if CONFIG_WMM_UAPSD
     OSA_SemaphoreDestroy((osa_semaphore_handle_t)uapsd_sem);
+#endif
+#if CONFIG_11MC
+    g_ftm_civic_cfg.civic_req = 0;
+    g_ftm_location_cfg.lci_req = 0;
 #endif
     return ret;
 }
