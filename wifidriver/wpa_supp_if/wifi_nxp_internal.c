@@ -120,8 +120,6 @@ void wifi_process_remain_on_channel(struct wifi_message *msg)
         if (remain_channel_info->cancel_channel == true)
         {
             wifi_if_ctx_rtos->remain_on_channel          = false;
-            wifi_if_ctx_rtos->remain_on_channel_freq     = 0;
-            wifi_if_ctx_rtos->remain_on_channel_duration = 0;
             if (wifi_if_ctx_rtos->remain_on_channel_cookie != 0)
             {
                 wm_wifi.supp_if_callbk_fns->remain_on_channel_callbk_fn(wifi_if_ctx_rtos, 1);
