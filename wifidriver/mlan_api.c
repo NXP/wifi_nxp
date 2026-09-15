@@ -6962,6 +6962,7 @@ static int mlanwls_update_distance_to_gui(int distance, unsigned int tsf)
     unsigned int time_ms = tsf / 1000;
     float distance_flt   = 1.0f * distance / (1 << 8); // in meters
     float distance_kalman;
+    OSA_TimeDelay(10);
 
     if (range_input_str.time == 0)
     {
