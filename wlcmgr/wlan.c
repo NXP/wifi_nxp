@@ -7857,6 +7857,23 @@ static void wlan_init_ext_ant_gain(void)
 #ifdef __ZEPHYR__
 #if DT_NODE_EXISTS(DT_NODELABEL(wifi_antenna))
 #define WIFI_ANT_NODE DT_NODELABEL(wifi_antenna)
+
+#define ANT_GAIN_MIN  (-127)
+#define ANT_GAIN_MAX  ( 127)
+
+#define CHECK_ANT_GAIN(prop) \
+    BUILD_ASSERT( \
+        DT_PROP(WIFI_ANT_NODE, prop) >= ANT_GAIN_MIN && \
+        DT_PROP(WIFI_ANT_NODE, prop) <= ANT_GAIN_MAX, \
+        #prop " out of range [-127, 127] (unit: 0.25 dBi)" \
+    )
+
+CHECK_ANT_GAIN(antenna_gain_2ghz);
+CHECK_ANT_GAIN(antenna_gain_5ghz_sb1);
+CHECK_ANT_GAIN(antenna_gain_5ghz_sb2);
+CHECK_ANT_GAIN(antenna_gain_5ghz_sb3);
+CHECK_ANT_GAIN(antenna_gain_5ghz_sb4);
+
 #define WIFI_GAIN_2G  ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_2ghz, 0))
 #define WIFI_GAIN_SB1 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb1, 0))
 #define WIFI_GAIN_SB2 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb2, 0))
