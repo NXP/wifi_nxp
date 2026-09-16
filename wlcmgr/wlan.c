@@ -7861,16 +7861,18 @@ static void wlan_init_ext_ant_gain(void)
 #define WIFI_GAIN_SB1 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb1, 0))
 #define WIFI_GAIN_SB2 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb2, 0))
 #define WIFI_GAIN_SB3 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb3, 0))
+#define WIFI_GAIN_SB4 ((int8_t)DT_PROP_OR(WIFI_ANT_NODE, antenna_gain_5ghz_sb4, 0))
 
-    int8_t gains[WIFI_EXT_ANT_GAIN_MAX_SUBBAND];
+    int8_t gains[WIFI_EXT_ANT_GAIN_MAX_SUBBAND - 1];
 
     (void)memset(&gains[0], 0, sizeof(gains));
     gains[0] = WIFI_GAIN_2G;
     gains[1] = WIFI_GAIN_SB1;
     gains[2] = WIFI_GAIN_SB2;
     gains[3] = WIFI_GAIN_SB3;
+    gains[4] = WIFI_GAIN_SB4;
 
-    if (WM_SUCCESS != wlan_set_ext_ant_gain(gains, WIFI_EXT_ANT_GAIN_MAX_SUBBAND))
+    if (WM_SUCCESS != wlan_set_ext_ant_gain(gains, WIFI_EXT_ANT_GAIN_MAX_SUBBAND - 1))
     {
         wlcm_e("Antenna gain set failed");
     }
