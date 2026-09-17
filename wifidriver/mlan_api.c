@@ -3195,30 +3195,6 @@ int wifi_get_ext_ant_gain(const uint8_t band, const uint8_t channel, int8_t *net
         return -WM_FAIL;
     }
 
-    if (band == BAND_2GHZ)
-    {
-        if (wlan_find_cfp_by_band_and_channel(mlan_adap, BAND_G, channel) == NULL)
-        {
-            wifi_e("Channel %d is not valid for band 2.4GHz", channel);
-            return -WM_E_INVAL;
-        }
-    }
-#if CONFIG_5GHz_SUPPORT
-    else if (band == BAND_5GHZ)
-    {
-        if (wlan_find_cfp_by_band_and_channel(mlan_adap, BAND_A, channel) == NULL)
-        {
-            wifi_e("Channel %d is not valid for band 5GHz", channel);
-            return -WM_E_INVAL;
-        }
-    }
-#endif
-    else
-    {
-        wifi_e("Invalid band");
-        return -WM_E_INVAL;
-    }
-
     (void)memset(&cfg, 0x00, sizeof(HostCmd_DS_EXT_ANT_GAIN_CFG));
 
     cfg.action  = HostCmd_ACT_GEN_GET;
