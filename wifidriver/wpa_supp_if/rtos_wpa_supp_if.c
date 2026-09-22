@@ -1796,9 +1796,22 @@ static int _wifi_nxp_wpa_supp_set_key(void *if_priv,
     int skip_set_key                           = 1;
 
     wifi_if_ctx_rtos = (struct wifi_nxp_ctx_rtos *)if_priv;
+
     if ((key_flag & KEY_FLAG_PAIRWISE_MASK) == KEY_FLAG_PAIRWISE_RX_TX_MODIFY)
     {
         supp_d("SET_KEY (pairwise RX/TX modify)");
+    }
+    else if (key_flag & KEY_FLAG_NEXT)
+    {
+        /* KEY_FLAG_NEXT (introduced in hostap 2.12) requests installing
+         * the TK for RX-only before the 4-Way Handshake completes.
+         * This driver does not support dual active RX keys, so skip
+         * the actual key installation. Return success since the callers
+         * treat this as an optional optimization.
+         */
+        supp_d("set_key: KEY_FLAG_NEXT not supported, skipping");
+        ret = 0;
+        goto out;
     }
     else if (alg == WPA_ALG_NONE && (key_flag & KEY_FLAG_RX_TX))
     {
