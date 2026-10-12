@@ -942,6 +942,7 @@ void wifi_configure_delay_to_ps(unsigned int timeout_ms);
 unsigned short wifi_get_listen_interval();
 unsigned int wifi_get_delay_to_ps();
 void wifi_configure_null_pkt_interval(unsigned int null_pkt_interval);
+int wifi_set_sta_pwe_derivation(uint8_t pwe_derivation);
 int wrapper_wifi_assoc(
     const unsigned char *bssid, int wlan_security, bool is_wpa_tkip,
     unsigned int owe_trans_mode, bool is_ft, int key_mgmt);

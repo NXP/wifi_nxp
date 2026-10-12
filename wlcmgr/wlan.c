@@ -922,6 +922,7 @@ static int wlan_get_uap_ipv4_addr(unsigned int *ipv4_addr)
 #endif
 
 static int wlan_set_pmfcfg(uint8_t mfpc, uint8_t mfpr);
+static int wlan_set_sta_pwe_derivation(uint8_t pwe_derivation);
 
 #if CONFIG_HOST_SLEEP
 int wlan_send_host_sleep_int()
@@ -6576,6 +6577,7 @@ static void wlcm_request_connect(struct wifi_message *msg, enum cm_sta_state *ne
 #endif /* CONFIG_WLAN_FAST_PATH */
 
     (void)wlan_set_pmfcfg((t_u8)new_network->security.mfpc, (t_u8)new_network->security.mfpr);
+    (void)wlan_set_sta_pwe_derivation((uint8_t)new_network->security.pwe_derivation);
 
     if ((wlan.roam_reassoc == false) && (wlan.sta_state >= CM_STA_ASSOCIATING))
     {
@@ -12639,6 +12641,11 @@ uint8_t wlan_get_dtim_period(void)
 int wlan_get_data_rate(wlan_ds_rate *ds_rate, mlan_bss_type bss_type)
 {
     return wifi_get_data_rate(ds_rate, bss_type);
+}
+
+static int wlan_set_sta_pwe_derivation(uint8_t pwe_derivation)
+{
+    return wifi_set_sta_pwe_derivation(pwe_derivation);
 }
 
 static int wlan_set_pmfcfg(uint8_t mfpc, uint8_t mfpr)
