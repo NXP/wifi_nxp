@@ -97,7 +97,11 @@ enum wps_session_types
 };
 #endif
 
+#if CONFIG_SIGMA_AGENT
+int __scan_cb(unsigned int count)
+#else
 static int __scan_cb(unsigned int count)
+#endif
 {
     struct wlan_scan_result res;
     unsigned int i;

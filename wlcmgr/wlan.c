@@ -6763,22 +6763,6 @@ static void wlcm_process_get_hw_spec_event(void)
     (void)wifi_wmm_init();
 #endif
 
-#if CONFIG_WIFI_SMOKE_TESTS
-    extern int initNetwork(void);
-    /* network enet init */
-    int ret = initNetwork();
-    if (ret != WM_SUCCESS)
-    {
-        wlcm_e("FAILED to init network (ret=%d). Reboot the board and try again.", ret);
-    }
-#endif
-
-#if CONFIG_SIGMA_AGENT
-    extern int sigma_agent_init(void);
-
-    (void)sigma_agent_init();
-#endif
-
     /* Set Tx Power Limits in Wi-Fi firmware */
     (void)wlan_set_wwsm_txpwrlimit();
     CONNECTION_EVENT(WLAN_REASON_INITIALIZED, NULL);
@@ -8436,6 +8420,14 @@ int wlan_start(int (*cb)(enum wlan_event_reason reason, void *data))
     {
         wlcm_e("Unable to create temperature monitor timer");
     }
+#endif
+#if CONFIG_SIGMA_AGENT
+    extern int nxp_wifi_dhcp_client_init(void);
+    (void)nxp_wifi_dhcp_client_init();
+
+    extern int sigma_agent_init(void);
+
+    (void)sigma_agent_init();
 #endif
 
     wlan.running = 1;
