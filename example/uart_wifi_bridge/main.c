@@ -69,7 +69,7 @@
 #elif defined(MIMXRT2663_SERIES)
 #define DEMO_LPUART          HSP__LPUART_1
 #define DEMO_LPUART_CLK_FREQ BOARD_DEBUG_UART_CLK_FREQ
-#define DEMO_LPUART_IRQn     HSP_LPUART1_IRQn
+#define DEMO_LPUART_IRQn     HSP__LPUART_1_IRQn
 #elif defined(MIMXRT798S_cm33_core0_SERIES)
 #define DEMO_LPUART          LPUART0
 #define DEMO_LPUART_CLK_FREQ BOARD_DEBUG_UART_CLK_FREQ
@@ -1483,7 +1483,7 @@ static void main_task(osa_task_param_t arg)
 #if defined(MCXN947_cm33_core0_SERIES) || defined(MCXN947T_cm33_core0_SERIES)
     (void)NVIC_SetPriority(LP_FLEXCOMM4_IRQn, 5);
 #elif defined(MIMXRT2663_SERIES)
-    (void)NVIC_SetPriority(HSP_LPUART1_IRQn, 5);
+    (void)NVIC_SetPriority(HSP__LPUART_1_IRQn, 5);
 #elif defined(MIMXRT798S_cm33_core0_SERIES)
     (void)NVIC_SetPriority(LP_FLEXCOMM0_IRQn, 5);
 #else
@@ -1495,7 +1495,7 @@ static void main_task(osa_task_param_t arg)
     defined(MIMXRT798S_cm33_core0_SERIES)
     (void)NVIC_SetPriority(LP_FLEXCOMM2_IRQn, HAL_UART_ISR_PRIORITY);
 #elif defined(MIMXRT2663_SERIES)
-    (void)NVIC_SetPriority(HSP_LPUART1_IRQn, HAL_UART_ISR_PRIORITY);
+    (void)NVIC_SetPriority(HSP__LPUART_1_IRQn, HAL_UART_ISR_PRIORITY);
 #else
     (void)NVIC_SetPriority(LPUART3_IRQn, HAL_UART_ISR_PRIORITY);
 
