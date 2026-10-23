@@ -131,13 +131,9 @@ review_focus:
 # review output, so the label is silently lost.
 #
 # Get the Jira key from the PR TITLE first; if absent, fall back to the
-# BRANCH NAME (e.g. bugfix/nxf57321/WSW-XXXXX-desc).
+# BRANCH NAME (e.g. bugfix/<wbi_id>/WSW-XXXXX-desc).
 # Match with regex (WSW|MCUX)-\d+
 # If no key found: warn in review comment.
-#
-# This mirrors the AI tracking-label convention used by the jira skill:
-#   from jira_client import jira_add_labels
-#   jira_add_labels("WSW-XXXXX", ["ai-review"])
 review_actions:
   jira_labels:
     enabled: true
@@ -152,7 +148,7 @@ review_actions:
 # Commit message format checks
 #
 # These mirror the repo's CI checkers (CHECKER_JIRA_ID_BLOCK, CHECKER_COMMIT_FORMAT).
-# Vero should flag violations during review so issues are caught before PreMerge CI.
+# The reviewer should flag violations during review so issues are caught before PreMerge CI.
 commit_checks:
   jira_id_block:
     enabled: true
