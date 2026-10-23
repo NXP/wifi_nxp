@@ -4180,6 +4180,7 @@ static void wlcm_process_authentication_event(struct wifi_message *msg,
     }
 }
 
+#if !CONFIG_WPA_SUPP
 static void wlcm_process_transition_disable(t_u8 bitmap)
 {
     struct wlan_network *network = NULL;
@@ -4215,6 +4216,7 @@ static void wlcm_process_transition_disable(t_u8 bitmap)
         }
     }
 }
+#endif /* !CONFIG_WPA_SUPP */
 
 #if CONFIG_ROAMING && !CONFIG_WIFI_NM_WPA_SUPPLICANT
 /** Try to roaming if enabled based on priority:

@@ -954,7 +954,6 @@ mlan_status wlan_cmd_802_11_associate(IN mlan_private *pmpriv, IN HostCmd_DS_COM
     MrvlIEtypes_AuthType_t *pauth_tlv      = MNULL;
     MrvlIEtypes_RsnParamSet_t *prsn_ie_tlv = MNULL;
     MrvlIEtypes_ChanListParamSet_t *pchan_tlv;
-    MrvlIEtypes_SAE_PWE_Mode_t *prsnx_ie_tlv = MNULL;
     WLAN_802_11_RATES rates = {0x00};
     t_u32 rates_size;
     t_u16 tmp_cap;
@@ -1281,6 +1280,7 @@ mlan_status wlan_cmd_802_11_associate(IN mlan_private *pmpriv, IN HostCmd_DS_COM
         (pmpriv->sec_info.pwe_derivation == 1U || pmpriv->sec_info.pwe_derivation == 2U) &&
         (pbss_desc->prsnx_ie->data[0] & (0x1 << SAE_H2E_BIT)))
     {
+        MrvlIEtypes_SAE_PWE_Mode_t *prsnx_ie_tlv = MNULL;
         t_u8 rsnx_len = 0;
 
         prsnx_ie_tlv = (MrvlIEtypes_SAE_PWE_Mode_t *)pos;
