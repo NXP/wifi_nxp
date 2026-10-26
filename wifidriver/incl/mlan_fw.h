@@ -1750,6 +1750,8 @@ typedef enum _ENH_PS_MODES
 /** Event definition: RXBA_SYNC */
 #define EVENT_RXBA_SYNC 0x00000059
 
+#define EVENT_IN_BAND_RESET 0x000000AD
+
 #if defined(SD9177) || defined(IW610)
 #define EVENT_IMD3_CAL_START 0x000000A0
 #define EVENT_IMD3_CAL_END   0x000000A1

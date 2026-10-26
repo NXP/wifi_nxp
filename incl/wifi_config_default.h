@@ -1146,7 +1146,11 @@ extern "C" {
 #endif
 
 #if !defined CONFIG_WIFI_RECOVERY
+#if defined(SD8978)
+#define CONFIG_WIFI_RECOVERY 1
+#else
 #define CONFIG_WIFI_RECOVERY 0
+#endif
 #endif
 
 #if !defined CONFIG_IMD3_CFG

@@ -6610,6 +6610,12 @@ int wifi_handle_fw_event(struct bus_message *msg)
 #endif
         case EVENT_ACCESS_BY_HOST:
             break;
+        case EVENT_IN_BAND_RESET:
+            wevt_d("Event 0xad received\r\n");
+#if CONFIG_WIFI_RECOVERY
+            wlan_reset_async();
+#endif
+            break;
 #if CONFIG_WIFI_CHANNEL_LOAD
         case EVENT_CHAN_LOAD:
         {
