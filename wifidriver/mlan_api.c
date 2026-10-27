@@ -5329,11 +5329,6 @@ int wifi_send_hostcmd(
     const void *cmd_buf, uint32_t cmd_buf_len, void *resp_buf, uint32_t resp_buf_len, uint32_t *reqd_resp_len)
 {
     uint32_t ret = WM_SUCCESS;
-    /* Store IN & OUT params to be used by driver to update internaally*/
-    /* These variables are updated from reponse handlers */
-    wm_wifi.hostcmd_cfg.resp_buf      = resp_buf;
-    wm_wifi.hostcmd_cfg.resp_buf_len  = resp_buf_len;
-    wm_wifi.hostcmd_cfg.reqd_resp_len = reqd_resp_len;
 
     /* Check if command is larger than the command size that can be handled by firmware */
     if (cmd_buf_len > WIFI_FW_CMDBUF_SIZE)
@@ -5352,6 +5347,11 @@ int wifi_send_hostcmd(
         /* Do Nothing */
     }
     (void)wifi_get_command_lock();
+	/* Store IN & OUT params to be used by driver to update internaally*/
+    /* These variables are updated from reponse handlers */
+    wm_wifi.hostcmd_cfg.resp_buf      = resp_buf;
+    wm_wifi.hostcmd_cfg.resp_buf_len  = resp_buf_len;
+    wm_wifi.hostcmd_cfg.reqd_resp_len = reqd_resp_len;
     /* Copy command buffer to driver command buffer */
     HostCmd_DS_COMMAND *cmd = wifi_get_command_buffer();
     (void)memcpy((void *)cmd, (const void *)cmd_buf, cmd_buf_len);
