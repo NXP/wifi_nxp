@@ -1565,11 +1565,13 @@ int wifi_get_tx_power(t_u32 *power_level)
 
     ds_power_cfg.sub_command                   = MLAN_OID_POWER_CFG;
     ds_power_cfg.param.power_cfg.is_power_auto = MFALSE;
+    wifi_get_cmdresp_ioctl_mutex();
     wm_wifi.cmd_resp_ioctl                     = &ioctl_req_pwr_cfg;
     ioctl_req_pwr_cfg.pbuf                     = (t_u8 *)(&ds_power_cfg);
     ioctl_req_pwr_cfg.buf_len                  = sizeof(mlan_ds_power_cfg);
     ret                                        = wifi_send_tx_power_cfg_ioctl(MLAN_ACT_GET, &ds_power_cfg);
     wm_wifi.cmd_resp_ioctl                     = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     if (ret == WM_SUCCESS)
     {
@@ -1697,11 +1699,13 @@ int wifi_get_txratecfg(wifi_ds_rate *ds_rate, mlan_bss_type bss_type)
 
     ds_rate_cfg.sub_command = MLAN_OID_RATE_CFG;
 
+    wifi_get_cmdresp_ioctl_mutex();
     wm_wifi.cmd_resp_ioctl = ds_rate;
 
     ret = wifi_send_tx_rate_cfg_ioctl(MLAN_ACT_GET, &ds_rate_cfg, bss_type);
 
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     return ret;
 }
@@ -8078,7 +8082,9 @@ int wifi_set_11ax_tx_omi(const mlan_bss_type bss_type,
         rv            = wlan_ops_sta_ioctl(mlan_adap, &req);
     }
 
+    wifi_get_cmdresp_ioctl_mutex();
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     if (rv != MLAN_STATUS_SUCCESS && rv != MLAN_STATUS_PENDING)
     {
@@ -8127,7 +8133,9 @@ int wifi_set_11ax_htc(const mlan_bss_type bss_type, const t_u8 enable)
         rv            = wlan_ops_sta_ioctl(mlan_adap, &req);
     }
 
+    wifi_get_cmdresp_ioctl_mutex();
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     if (rv != MLAN_STATUS_SUCCESS && rv != MLAN_STATUS_PENDING)
     {
@@ -8498,6 +8506,7 @@ int wifi_set_clocksync_cfg(const wifi_clock_sync_gpio_tsf_t *tsf_latch, mlan_bss
                  sizeof(misc->param.gpio_tsf_latch_config));
 
     misc->sub_command       = (t_u32)MLAN_OID_MISC_GPIO_TSF_LATCH;
+    wifi_get_cmdresp_ioctl_mutex();
     wm_wifi.cmd_resp_ioctl = &req;
     req.pbuf               = (t_u8 *)misc;
     req.buf_len            = sizeof(mlan_ds_misc_cfg);
@@ -8516,6 +8525,7 @@ int wifi_set_clocksync_cfg(const wifi_clock_sync_gpio_tsf_t *tsf_latch, mlan_bss
     }
 
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     if(misc != NULL)
     {
@@ -8549,6 +8559,7 @@ int wifi_get_tsf_info(wifi_tsf_info_t *tsf_info)
     (void)memcpy((void *)&misc->param.tsf_info, (void *)tsf_info, sizeof(misc->param.tsf_info));
 
     misc->sub_command       = (t_u32)MLAN_OID_MISC_GET_TSF_INFO;
+    wifi_get_cmdresp_ioctl_mutex();
     wm_wifi.cmd_resp_ioctl = &req;
     req.pbuf               = (t_u8 *)misc;
     req.buf_len            = sizeof(mlan_ds_misc_cfg);
@@ -8558,6 +8569,7 @@ int wifi_get_tsf_info(wifi_tsf_info_t *tsf_info)
 
     ret                    = (int)wlan_ops_sta_ioctl(mlan_adap, &req);
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     if (ret == WM_SUCCESS)
     {
@@ -8669,6 +8681,7 @@ int wifi_set_mc_cfg(uint32_t channel_time)
 
 int wifi_get_mc_cfg(uint32_t *channel_time)
 {
+    wifi_get_cmdresp_ioctl_mutex();
     (void)wifi_get_command_lock();
     HostCmd_DS_COMMAND *cmd    = wifi_get_command_buffer();
     mlan_ioctl_req ioctl_req   = {0};
@@ -8697,6 +8710,8 @@ int wifi_get_mc_cfg(uint32_t *channel_time)
                                    HostCmd_ACT_GEN_GET, 0, NULL, &ioctl_cfg->param.multi_chan_cfg, cmd);
     (void)wifi_wait_for_cmdresp(NULL);
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
+
     (*channel_time)        = ioctl_cfg->param.multi_chan_cfg.channel_time;
 
     if (ioctl_cfg != NULL)
@@ -8713,6 +8728,7 @@ int wifi_get_mc_cfg(uint32_t *channel_time)
 
 int wifi_set_mc_policy(const int status)
 {
+    wifi_get_cmdresp_ioctl_mutex();
     (void)wifi_get_command_lock();
     HostCmd_DS_COMMAND *cmd    = wifi_get_command_buffer();
     t_u16 mc_policy            = (t_u16)status;
@@ -8743,6 +8759,7 @@ int wifi_set_mc_policy(const int status)
                                    HostCmd_ACT_GEN_SET, 0, NULL, &mc_policy, cmd);
     (void)wifi_wait_for_cmdresp(NULL);
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     if (ioctl_cfg != NULL)
     {
@@ -8786,6 +8803,7 @@ int wifi_set_mc_cfg_ext(const wifi_drcs_cfg_t *drcs, const int num)
 
 int wifi_get_mc_cfg_ext(wifi_drcs_cfg_t *drcs, int num)
 {
+    wifi_get_cmdresp_ioctl_mutex();
     (void)wifi_get_command_lock();
     HostCmd_DS_COMMAND *cmd    = wifi_get_command_buffer();
     mlan_ioctl_req ioctl_req   = {0};
@@ -8821,6 +8839,7 @@ int wifi_get_mc_cfg_ext(wifi_drcs_cfg_t *drcs, int num)
                                    NULL, &ioctl_cfg->param.drcs_cfg[0], cmd);
     (void)wifi_wait_for_cmdresp(NULL);
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     /* struct align is different */
     (void)memcpy(drcs, &ioctl_cfg->param.drcs_cfg[0], sizeof(mlan_ds_drcs_cfg));
@@ -10426,6 +10445,7 @@ int wifi_set_indrst_cfg(const wifi_indrst_cfg_t *indrst_cfg, mlan_bss_type bss_t
     wifi_reset_mode_set(indrst_cfg->ir_mode);
 
     misc->sub_command       = (t_u32)MLAN_OID_MISC_IND_RST_CFG;
+    wifi_get_cmdresp_ioctl_mutex();
     wm_wifi.cmd_resp_ioctl = &req;
     req.pbuf               = (t_u8 *)misc;
     req.buf_len            = sizeof(mlan_ds_misc_cfg);
@@ -10444,6 +10464,7 @@ int wifi_set_indrst_cfg(const wifi_indrst_cfg_t *indrst_cfg, mlan_bss_type bss_t
     }
 
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     if (misc != NULL)
     {
@@ -10476,6 +10497,7 @@ int wifi_get_indrst_cfg(wifi_indrst_cfg_t *indrst_cfg, mlan_bss_type bss_type)
 
     misc->sub_command = (t_u32)MLAN_OID_MISC_IND_RST_CFG;
 
+    wifi_get_cmdresp_ioctl_mutex();
     wm_wifi.cmd_resp_ioctl = &req;
     req.pbuf               = (t_u8 *)misc;
     req.buf_len            = sizeof(mlan_ds_misc_cfg);
@@ -10484,6 +10506,7 @@ int wifi_get_indrst_cfg(wifi_indrst_cfg_t *indrst_cfg, mlan_bss_type bss_type)
 
     ret                    = (int)wlan_ops_sta_ioctl(mlan_adap, &req);
     wm_wifi.cmd_resp_ioctl = NULL;
+    wifi_put_cmdresp_ioctl_mutex();
 
     if (ret == WM_SUCCESS)
     {
