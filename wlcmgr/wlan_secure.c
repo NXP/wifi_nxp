@@ -11,8 +11,6 @@
 #include "mbedtls/build_info.h"
 #include "mbedtls/x509_crt.h"
 #include "mbedtls/pk.h"
-#include "mbedtls/ctr_drbg.h"
-#include "mbedtls/entropy.h"
 #include "psa/crypto.h"
 #include "ca-key.h"
 #include "wlan.h"
@@ -71,73 +69,52 @@ static int wlan_psa_generate_client_cert(
     size_t out_buf_size)
 {
     int ret = 0;
+    psa_status_t status;
     mbedtls_x509write_cert crt;
     mbedtls_pk_context ca_key;
     mbedtls_pk_context client_key;
     mbedtls_x509_crt ca_cert;
-    /* Certificate serial number */
-    mbedtls_mpi serial;
-    /* Random generator (required for signing) */
-    mbedtls_ctr_drbg_context ctr_drbg;
-    mbedtls_entropy_context entropy;
-    const char *pers = "crt_psa";
+    unsigned char serial[8];
     char *issuer_name = NULL;
 
-    /* Initialize all structures */
     mbedtls_x509write_crt_init(&crt);
     mbedtls_pk_init(&ca_key);
     mbedtls_pk_init(&client_key);
     mbedtls_x509_crt_init(&ca_cert);
-    mbedtls_mpi_init(&serial);
-    mbedtls_ctr_drbg_init(&ctr_drbg);
-    mbedtls_entropy_init(&entropy);
 
-    /* Seed the random number generator */
-    ret = mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy,
-                               (const unsigned char *)pers, strlen(pers));
-    if (ret != 0)
-    {
-        PRINTF("RNG seed failed: 0x%04X\r\n", ret);
-        goto cleanup;
-    }
-
-    /* Parse CA private key (DER format) */
     ret = mbedtls_pk_parse_key(&ca_key, ca_key_der, ca_key_der_len,
-                              NULL, 0, mbedtls_ctr_drbg_random, &ctr_drbg);
+                               NULL, 0);
     if (ret != 0)
     {
-        PRINTF("Failed to parse CA key: 0x%04X\r\n", ret);
+        PRINTF("Failed to parse CA key: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    /* Parse CA certificate (DER format) */
     ret = mbedtls_x509_crt_parse(&ca_cert, ca_cert_der, ca_cert_der_len);
     if (ret != 0)
     {
-        PRINTF("Failed to parse CA certificate: 0x%04X\r\n", ret);
+        PRINTF("Failed to parse CA certificate: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    /* Bind PSA opaque client key */
-    ret = mbedtls_pk_setup_opaque(&client_key, client_key_id);
+    ret = mbedtls_pk_wrap_psa(&client_key, client_key_id);
     if (ret != 0)
     {
-        PRINTF("Failed to setup PSA key: 0x%04X\r\n", ret);
+        PRINTF("Failed to wrap PSA key: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    /* Build certificate fields */
     mbedtls_x509write_crt_set_subject_key(&crt, &client_key);
     mbedtls_x509write_crt_set_issuer_key(&crt, &ca_key);
     mbedtls_x509write_crt_set_md_alg(&crt, MBEDTLS_MD_SHA256);
+
     ret = mbedtls_x509write_crt_set_subject_name(&crt, "CN=WiFi,O=NXP");
     if (ret != 0)
     {
-        PRINTF("Failed to Set subject name: 0x%04X\r\n", ret);
+        PRINTF("Failed to set subject name: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    /* Extract issuer name from CA certificate to ensure exact match */
     issuer_name = OSA_MemoryAllocate(ISSUER_NAME_BUF_SIZE);
     if (issuer_name == NULL)
     {
@@ -149,74 +126,78 @@ static int wlan_psa_generate_client_cert(
     ret = mbedtls_x509_dn_gets(issuer_name, ISSUER_NAME_BUF_SIZE, &ca_cert.subject);
     if (ret < 0)
     {
-        PRINTF("Get CA subject failed: 0x%04X\r\n", ret);
+        PRINTF("Failed to get issuer name: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
     ret = mbedtls_x509write_crt_set_issuer_name(&crt, issuer_name);
     if (ret != 0)
     {
-        PRINTF("Failed to Set issuer name: 0x%04X\r\n", ret);
+        PRINTF("Failed to set issuer name: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    /* Serial number — use random 8-byte value for RFC 5280 compliance  */
-    ret = mbedtls_mpi_fill_random(&serial, 8, mbedtls_ctr_drbg_random, &ctr_drbg);
+    status = psa_generate_random(serial, sizeof(serial));
+    if (status != PSA_SUCCESS)
+    {
+        PRINTF("Failed to generate serial: %ld\r\n", (long)status);
+        ret = MBEDTLS_ERR_X509_FATAL_ERROR;
+        goto cleanup;
+    }
+
+    /*
+     * Ensure that the serial number is a positive ASN.1 INTEGER.
+     * Also ensure that it cannot be zero.
+     */
+    serial[0] &= 0x7FU;
+    serial[sizeof(serial) - 1U] |= 1U;
+
+    ret = mbedtls_x509write_crt_set_serial_raw(&crt, serial, sizeof(serial));
+
     if (ret != 0)
     {
-        PRINTF("Generate serial number failed: 0x%04X\r\n", ret);
+        PRINTF("Failed to set serial: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    /* Ensure most significant bit is 0 (positive integer) */
-    ret = mbedtls_mpi_set_bit(&serial, 63, 0);
+    ret = mbedtls_x509write_crt_set_validity( &crt, CERT_VALID_FROM, CERT_VALID_TO);
     if (ret != 0)
     {
-        PRINTF("Set serial MSB failed: 0x%04X\r\n", ret);
+        PRINTF("Failed to set certificate validity period: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    ret = mbedtls_x509write_crt_set_serial(&crt, &serial);
+    ret = mbedtls_x509write_crt_set_basic_constraints(&crt, 0, -1);
     if (ret != 0)
     {
-        PRINTF("Failed to Set serial: 0x%04X\r\n", ret);
+        PRINTF("Failed to set basic constraints: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    /* Set certificate validity period */
-    ret = mbedtls_x509write_crt_set_validity(&crt, CERT_VALID_FROM, CERT_VALID_TO);
-    if (ret != 0)
-    {
-        PRINTF("Failed to Set certificate validity period: 0x%04X\r\n", ret);
-        goto cleanup;
-    }
-
-    /* Key usage: digital signature */
     ret = mbedtls_x509write_crt_set_key_usage(&crt, MBEDTLS_X509_KU_DIGITAL_SIGNATURE);
     if (ret != 0)
     {
-        PRINTF("Failed to Set Key usage: 0x%04X\r\n", ret);
+        PRINTF("Failed to set key usage: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
-    /* Write DER — fills out_buf from the END, returns byte count */
-    ret = mbedtls_x509write_crt_der(&crt, out_buf, out_buf_size,
-                                    mbedtls_ctr_drbg_random, &ctr_drbg);
-    if (ret <= 0)
+    ret = mbedtls_x509write_crt_der(&crt, out_buf, out_buf_size);
+    if (ret < 0)
     {
-        PRINTF("Certificate generation failed: 0x%04X\r\n", ret);
+        PRINTF("Failed to write client certificate: -0x%04X\r\n", (unsigned int)-ret);
         goto cleanup;
     }
 
 cleanup:
-    mbedtls_x509write_crt_free(&crt);
-    mbedtls_pk_free(&ca_key);
-    mbedtls_pk_free(&client_key);
+    if (issuer_name != NULL)
+    {
+        OSA_MemoryFree(issuer_name);
+    }
+
     mbedtls_x509_crt_free(&ca_cert);
-    mbedtls_mpi_free(&serial);
-    mbedtls_ctr_drbg_free(&ctr_drbg);
-    mbedtls_entropy_free(&entropy);
-    OSA_MemoryFree(issuer_name);
+    mbedtls_pk_free(&client_key);
+    mbedtls_pk_free(&ca_key);
+    mbedtls_x509write_crt_free(&crt);
 
     return ret;
 }
