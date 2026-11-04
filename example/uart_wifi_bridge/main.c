@@ -1535,28 +1535,44 @@ static void main_task(osa_task_param_t arg)
         msg_len     = 0;
         uart_rx_len = 0;
         memset(uart->uart_buf, 0, sizeof(uart->uart_buf));
-        while (len != LABTOOL_PATTERN_HDR_LEN)
+          
+        /* Scan byte by byte until the frame header  0x5555 is found. */
+        for (;;)
         {
+            uart_rx_len = 0;
 #if defined(RW610_SERIES) || defined(RW612_SERIES)
-            USART_RTOS_Receive(&handle, uart->uart_buf + len, LABTOOL_PATTERN_HDR_LEN - len, &uart_rx_len);
+            (void)USART_RTOS_Receive(&handle, &uart->uart_buf[0], 1, &uart_rx_len);
 #else
-            (void)LPUART_RTOS_Receive(&handle, uart->uart_buf + len, LABTOOL_PATTERN_HDR_LEN - len, &uart_rx_len);
+            (void)LPUART_RTOS_Receive(&handle, &uart->uart_buf[0], 1, &uart_rx_len);
 #endif
-            /* Validate uart_rx_len doesn't cause overflow — check BEFORE updating len */
-            if (uart_rx_len > LABTOOL_PATTERN_HDR_LEN - len)
+            if (uart_rx_len == 0 || uart->uart_buf[0] != 0x55U)
             {
-                (void)PRINTF("ERROR: Received more bytes than requested\r\n");
-                break;
+                continue;
             }
-            len += uart_rx_len;
-        }
-
-        /* Ensure we received complete header before proceeding */
-        if (len != LABTOOL_PATTERN_HDR_LEN)
-        {
-            (void)PRINTF("ERROR: Incomplete header received, discarding\r\n");
-            memset(uart->uart_buf, 0, sizeof(uart->uart_buf));
-            continue;
+            uart_rx_len = 0;
+#if defined(RW610_SERIES) || defined(RW612_SERIES)
+            (void)USART_RTOS_Receive(&handle, &uart->uart_buf[1], 1, &uart_rx_len);
+#else
+            (void)LPUART_RTOS_Receive(&handle, &uart->uart_buf[1], 1, &uart_rx_len);
+#endif
+            if (uart_rx_len == 0 || uart->uart_buf[1] != 0x55U)
+            {
+                continue;
+            }
+            len = 2U;
+            while (len < LABTOOL_PATTERN_HDR_LEN)
+            {
+                uart_rx_len = 0;
+#if defined(RW610_SERIES) || defined(RW612_SERIES)
+                (void)USART_RTOS_Receive(&handle, &uart->uart_buf[len],
+                                    LABTOOL_PATTERN_HDR_LEN - len, &uart_rx_len);
+#else
+                (void)LPUART_RTOS_Receive(&handle, &uart->uart_buf[len],
+                                           LABTOOL_PATTERN_HDR_LEN - len, &uart_rx_len);
+#endif
+                len += uart_rx_len;
+            }
+            break;
         }
 
         /* Length of the packet is indicated by byte[2] & byte[3] of the packet
