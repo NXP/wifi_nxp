@@ -108,13 +108,15 @@
 
 #if !defined CONFIG_11AX
 #if defined(RW610) || defined(SD9177) || defined(IW610)
-#define CONFIG_11AX CONFIG_11AC
+#define CONFIG_11AX 1
 #endif
 #endif
 
-#if !CONFIG_11AC
+#if CONFIG_11AX
+#if defined(SD8978) || defined(SD8987)
 #undef CONFIG_11AX
 #define CONFIG_11AX 0
+#endif
 #endif
 
 #if !defined CONFIG_MULTI_BSSID_SUPPORT

@@ -238,7 +238,6 @@ static void print_network(struct wlan_network *network)
     print_mac(network->bssid);
 
     (void)PRINTF("\r\n\tmode: ");
-#if CONFIG_11AC
 #if CONFIG_11AX
     if (network->dot11ax != 0U)
     {
@@ -246,13 +245,14 @@ static void print_network(struct wlan_network *network)
     }
     else
 #endif
-        if (network->dot11ac != 0U)
+#if CONFIG_11AC
+    if (network->dot11ac != 0U)
     {
         (void)PRINTF("802.11AC ");
     }
     else
 #endif
-        if (network->dot11n != 0U)
+    if (network->dot11n != 0U)
     {
         (void)PRINTF("802.11N ");
     }
@@ -2134,7 +2134,6 @@ static int __scan_cb(unsigned int count)
             (void)PRINTF(" (hidden) %s\r\n", print_role(res.ssid, res.role));
         }
         (void)PRINTF("\tmode: ");
-#if CONFIG_11AC
 #if CONFIG_11AX
         if (res.dot11ax != 0U)
         {
@@ -2142,13 +2141,14 @@ static int __scan_cb(unsigned int count)
         }
         else
 #endif
-            if (res.dot11ac != 0U)
+#if CONFIG_11AC
+        if (res.dot11ac != 0U)
         {
             (void)PRINTF("802.11AC ");
         }
         else
 #endif
-            if (res.dot11n != 0U)
+        if (res.dot11n != 0U)
         {
             (void)PRINTF("802.11N ");
         }
@@ -10384,13 +10384,13 @@ static void dump_wlan_set_bandcfg(void)
         "    wlan-set-bandcfg <value>\r\n"
         "        value -- 0x0: legacy\r\n"
         "                 0x1: 11N\r\n"
-#ifdef CONFIG_11AC
+#if CONFIG_11AC
         "                 0x3: 11N + 11AC\r\n"
 #endif
-#ifdef CONFIG_11AX
+#if CONFIG_11AX
         "                 0x5: 11N + 11AX\r\n"
 #endif
-#if defined(CONFIG_11AC) && defined(CONFIG_11AX)
+#if (CONFIG_11AC) && (CONFIG_11AX)
         "                 0x7: 11N + 11AC + 11AX\r\n"
 #endif
     );
