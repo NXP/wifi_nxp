@@ -2656,6 +2656,9 @@ mlan_status wlan_cmd_subscribe_event(IN mlan_private *pmpriv,
 int wlan_parse_getdata(HostCmd_DS_COMMAND *resp, mlan_ds_subscribe_evt *sub_evt);
 #endif
 
+/** Check whether a band and channel bandwidth are enabled and supported. */
+t_bool wlan_bandwidth_supported(mlan_private *pmpriv, t_u16 band, const t_u8 bandwidth);
+
 /** Handler to get current operating class */
 /* For several features, such as DPP and MBO, we need the global operating class. */
 mlan_status wlan_get_global_nonglobal_oper_class(
