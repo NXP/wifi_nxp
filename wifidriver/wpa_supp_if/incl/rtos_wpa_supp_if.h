@@ -183,6 +183,7 @@ int wifi_nxp_hostapd_set_acl(void *if_priv, struct hostapd_acl_params *params);
 #endif /* CONFIG_HOSTAPD */
 int wifi_nxp_wpa_dpp_listen(void *if_priv, bool enable);
 bool wifi_nxp_wpa_get_modes(void *if_priv);
+u32 wifi_nxp_wpa_get_bw_cap(void *if_priv, enum hostapd_hw_mode mode);
 #endif /* CONFIG_WPA_SUPP */
 
 #ifdef __cplusplus

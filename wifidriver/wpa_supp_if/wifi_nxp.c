@@ -66,6 +66,7 @@ const rtos_wpa_supp_dev_ops wpa_supp_ops = {
     .get_survey_results       = wifi_nxp_wpa_supp_survey_results_get,
     .dpp_listen               = wifi_nxp_wpa_dpp_listen,
     .get_modes                = wifi_nxp_wpa_get_modes,
+    .get_bw_cap               = wifi_nxp_wpa_get_bw_cap,
 #if CONFIG_HOSTAPD
     .hapd_init                = wifi_nxp_hostapd_dev_init,
     .hapd_deinit              = wifi_nxp_hostapd_dev_deinit,

@@ -3139,4 +3139,53 @@ bool wifi_nxp_wpa_get_modes(void *if_priv)
 #endif
            ));
 }
+
+u32 wifi_nxp_wpa_get_bw_cap(void *if_priv, enum hostapd_hw_mode mode)
+{
+    struct wifi_nxp_ctx_rtos *wifi_if_ctx_rtos;
+    mlan_private *pmpriv;
+    u32 chn_width = HOSTAPD_CHAN_WIDTH_20;
+
+    if (!if_priv)
+    {
+        supp_e("%s: Invalid params", __func__);
+        goto out;
+    }
+
+    wifi_if_ctx_rtos = (struct wifi_nxp_ctx_rtos *)if_priv;
+    pmpriv = mlan_adap->priv[wifi_if_ctx_rtos->bss_type];
+
+    switch (mode)
+    {
+        case HOSTAPD_MODE_IEEE80211G:
+            if (wlan_bandwidth_supported(pmpriv, BAND_G, BANDWIDTH_40MHZ))
+            {
+                chn_width |= HOSTAPD_CHAN_WIDTH_40P | HOSTAPD_CHAN_WIDTH_40M;
+            }
+            break;
+#if CONFIG_5GHz_SUPPORT
+        case HOSTAPD_MODE_IEEE80211A:
+            if (wlan_bandwidth_supported(pmpriv, BAND_A, BANDWIDTH_40MHZ))
+            {
+                chn_width |= HOSTAPD_CHAN_WIDTH_40P | HOSTAPD_CHAN_WIDTH_40M;
+            }
+
+            if (wlan_bandwidth_supported(pmpriv, BAND_A, BANDWIDTH_80MHZ) ||
+                wlan_bandwidth_supported(pmpriv, BAND_A, BANDWIDTH_80P80MHZ))
+            {
+                chn_width |= HOSTAPD_CHAN_WIDTH_80;
+            }
+            if (wlan_bandwidth_supported(pmpriv, BAND_A, BANDWIDTH_160MHZ))
+            {
+                chn_width |= HOSTAPD_CHAN_WIDTH_160;
+            }
+            break;
+#endif /* CONFIG_5GHz_SUPPORT */
+        default:
+            break;
+    }
+
+out:
+    return chn_width;
+}
 #endif
