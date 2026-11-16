@@ -1659,11 +1659,11 @@ int wifi_set_txratecfg(wifi_ds_rate ds_rate, mlan_bss_type bss_type)
             ds_rate_cfg.param.rate_cfg.rate += MLAN_RATE_INDEX_MCS0;
 #endif
 #if CONFIG_11AC
-        if (ds_rate.param.rate_cfg.rate_format == MLAN_RATE_FORMAT_VHT
-#if CONFIG_11AX
-            || ds_rate.param.rate_cfg.rate_format == MLAN_RATE_FORMAT_HE
+        if (ds_rate.param.rate_cfg.rate_format == MLAN_RATE_FORMAT_VHT)
+            ds_rate_cfg.param.rate_cfg.nss = ds_rate.param.rate_cfg.nss;
 #endif
-        )
+#if CONFIG_11AX
+        if (ds_rate.param.rate_cfg.rate_format == MLAN_RATE_FORMAT_HE)
             ds_rate_cfg.param.rate_cfg.nss = ds_rate.param.rate_cfg.nss;
 #endif
         if (ds_rate.param.rate_cfg.rate_setting != 0xffff)
