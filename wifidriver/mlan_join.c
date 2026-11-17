@@ -964,7 +964,7 @@ mlan_status wlan_cmd_802_11_associate(IN mlan_private *pmpriv, IN HostCmd_DS_COM
 #endif
     MrvlIEtypes_PrevBssid_t *prev_bssid_tlv = MNULL;
     t_u8 zero_mac[MLAN_MAC_ADDR_LENGTH]     = {0};
-#if CONFIG_DRIVER_MBO
+#if !CONFIG_WPA_SUPP
     t_u8 oper_class = 1;
 #endif
 #if CONFIG_HOST_MLME
@@ -1329,7 +1329,7 @@ mlan_status wlan_cmd_802_11_associate(IN mlan_private *pmpriv, IN HostCmd_DS_COM
         pos += sizeof(prev_bssid_tlv->header) + MLAN_MAC_ADDR_LENGTH;
     }
 
-#if CONFIG_DRIVER_MBO
+#if !CONFIG_WPA_SUPP
     wlan_get_curr_global_oper_class(pmpriv, pbss_desc->phy_param_set.ds_param_set.current_chan, BW_20MHZ, &oper_class);
     wlan_add_supported_oper_class_ie(pmpriv, &pos, oper_class);
 #endif
