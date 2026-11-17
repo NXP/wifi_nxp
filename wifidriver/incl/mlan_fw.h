@@ -791,9 +791,9 @@ typedef enum _WLAN_802_11_WEP_STATUS
 /** HW_SPEC Dot11acDevCap : LDPC coding support */
 #define ISSUPP_11ACLDPC(Dot11acDevCap) (Dot11acDevCap & MBIT(4))
 /** HW_SPEC Dot11acDevCap : Channel BW 20/40/80/160/80+80 MHz support */
-#define ISSUPP_11ACBW8080(Dot11acDevCap) (Dot11acDevCap & MBIT(3))
+#define ISSUPP_11ACBW8080(Dot11acDevCap) ((Dot11acDevCap) & MBIT(3))
 /** HW_SPEC Dot11acDevCap : Channel BW 20/40/80/160 MHz support */
-#define ISSUPP_11ACBW160(Dot11acDevCap) (Dot11acDevCap & MBIT(2))
+#define ISSUPP_11ACBW160(Dot11acDevCap) ((Dot11acDevCap) & (MBIT(2) | MBIT(3)))
 
 /** Set VHT Cap Info: Max MPDU length */
 #define SET_VHTCAP_MAXMPDULEN(VHTCapInfo, value) ((VHTCapInfo) |= (value & 0x03U))
