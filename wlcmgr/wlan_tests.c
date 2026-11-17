@@ -9591,6 +9591,8 @@ static void test_wlan_set_mgmtframetx_cfg(int argc, char ** argv)
 #endif
 
 #if CONFIG_CPU_TASK_STATUS
+#define MAX_TASK_INFO_BUF 1024
+
 void test_wlan_cpu_task_info(int argc, char **argv)
 {
 #if !CONFIG_MEM_POOLS
@@ -9623,7 +9625,7 @@ void test_wlan_cpu_task_info(int argc, char **argv)
     (void)PRINTF("%s", CPU_RunInfo);
     (void)PRINTF("---------------------------------------------\r\n");
 
-    memset(CPU_RunInfo, 0, task_status_len);
+    memset(CPU_RunInfo, 0, sizeof(CPU_RunInfo));
     // Get tasks percentage
     OSA_GetRuntimeStats(CPU_RunInfo);
     (void)PRINTF("taskName                runTime         Percentage\r\n");
