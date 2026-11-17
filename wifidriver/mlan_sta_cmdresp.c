@@ -324,6 +324,7 @@ mlan_status wlan_ret_mfg(pmlan_private pmpriv, HostCmd_DS_COMMAND *resp, void *p
         case MFG_CMD_RFPWR:
         case MFG_CMD_WRITE_PATCH_BLOCK_OTP:
         case MFG_CMD_RFXTAL_CTRL:
+        case MFG_CMD_OTP_FEATURE_CTRL:
         case MFG_CMD_RX_MAC_FILTER:
             break;
         default:

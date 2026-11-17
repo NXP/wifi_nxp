@@ -206,6 +206,7 @@ iperf [-s|-c <host>|-a|-h] [options]
 dhcp-stat
 wlan-set-rf-test-mode
 wlan-set-rf-disable-11ax
+wlan-get-rf-disable-11ax
 wlan-unset-rf-test-mode
 wlan-set-rf-tx-antenna <antenna>
 wlan-get-rf-tx-antenna

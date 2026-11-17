@@ -11790,6 +11790,7 @@ This function reads/writes adapter registers value.
 | [`wlan_get_rf_rx_antenna`](#wlangetrfrxantenna) | All |
 | [`wlan_get_rf_tx_antenna`](#wlangetrftxantenna) | All |
 | [`wlan_get_rf_xtal`](#wlangetrfxtal) | All |
+| [`wlan_get_rf_disable_11ax`](#wlangetrfdisable11ax) | RW612 |
 | [`wlan_get_scan_raw_frame`](#wlangetscanrawframe) | All |
 | [`wlan_get_status_code`](#wlangetstatuscode) | All |
 | [`wlan_get_temperature`](#wlangettemperature) | RW612 |
@@ -12375,6 +12376,36 @@ Gets the RF crystal calibration from Wi-Fi firmware.
 ---
 
 > **Supported SoCs:** IW416, RW612, IW610, IW612
+
+---
+
+<a id="wlangetrfdisable11ax"></a>
+### `wlan_get_rf_disable_11ax`
+
+```c
+int wlan_get_rf_disable_11ax(void)
+```
+
+Gets whether 11ax is disabled in Wi-Fi firmware in RF test mode.
+
+**Returns**
+
+- 0 if 11ax is disabled.
+- 1 if 11ax is enabled.
+- -WM_FAIL if the firmware query fails.
+
+> **Note**: Call `wlan_set_rf_test_mode()` before this API. Requires
+> `CONFIG_RF_TEST_MODE` and firmware support for querying 11ax status.
+
+**CLI example**
+
+```text
+wlan-set-rf-test-mode
+wlan-get-rf-disable-11ax
+```
+
+The CLI prints `11ax disabled` for return value 0 and `11ax enabled` for return value 1.
+A failed query is reported as `11ax status read failed`.
 
 ---
 
