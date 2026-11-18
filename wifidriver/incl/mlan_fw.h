@@ -4150,10 +4150,14 @@ typedef MLAN_PACK_START struct _MrvlRateScope_t
     t_u16 ofdm_rate_bitmap;
     /** Bitmap of HT-MCSs allowed for initial rate */
     t_u16 ht_mcs_rate_bitmap[8];
+#if !defined(SD8978)
     /** VHT MCS rate bitmap */
     t_u16 vht_mcs_rate_bitmap[8];
+#endif
+#if !defined(SD8978) && !defined(SD8987)
     /** HE MCS rate bitmap */
     t_u16 he_mcs_rate_bitmap[8];
+#endif
 } MLAN_PACK_END MrvlRateScope_t;
 
 /** MrvlRateDropControl_t */
