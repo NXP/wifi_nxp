@@ -545,6 +545,16 @@ int _wlan_rrm_scan_cb(unsigned int count);
 void wlan_rrm_request_scan(wlan_scan_params_v2_t *wlan_scan_param, wlan_rrm_scan_cb_param *scan_cb_param);
 #endif
 
+/*
+ * Parse an RSNE, RSNO or RSNO2 and accumulate security capabilities.
+ */
+void process_rsn_ie(t_u8 *rsn_ie,
+                   _Cipher_t *mcstCipher,
+                   _Cipher_t *ucstCipher,
+                   t_u8 *ap_mfpc,
+                   t_u8 *ap_mfpr,
+                   _SecurityMode_t *WPA_WPA2_WEP);
+
 int wrapper_bssdesc_first_set(unsigned int bss_index,
                               uint8_t *BssId,
                               bool *is_ibss_bit_set,
