@@ -346,6 +346,7 @@ mlan_status wlan_ret_802_11_tx_rate_query(IN pmlan_private pmpriv, IN HostCmd_DS
     return MLAN_STATUS_SUCCESS;
 }
 #else
+#if CONFIG_11AC || CONFIG_11AX
 static INLINE t_u8 wlan_is_high_rate_format(mlan_rate_format fmt)
 {
     switch (fmt) {
@@ -361,6 +362,7 @@ static INLINE t_u8 wlan_is_high_rate_format(mlan_rate_format fmt)
         return MFALSE;
     }
 }
+#endif
 
 /**
  *  @brief This function handles the command response of tx rate query
