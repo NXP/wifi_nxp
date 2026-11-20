@@ -13769,6 +13769,11 @@ int wlan_get_rf_xtal(uint8_t *extension, uint8_t *xtal_cal)
     return wifi_get_rf_xtal(extension, xtal_cal);
 }
 
+int wlan_get_rf_disable_11ax(void)
+{
+    return wifi_get_rf_disable_11ax();
+}
+
 int wlan_get_rf_bandwidth(uint8_t *bandwidth)
 {
     if (bandwidth != NULL)
