@@ -524,6 +524,16 @@ void wifi_process_csi_data(void *p_data);
  */
 int _wlan_rrm_scan_cb(unsigned int count);
 
+/*
+ * Parse an RSNE, RSNO or RSNO2 and accumulate security capabilities.
+ */
+void process_rsn_ie(t_u8 *rsn_ie,
+                    _Cipher_t *mcstCipher,
+                    _Cipher_t *ucstCipher,
+                    t_u8 *ap_mfpc,
+                    t_u8 *ap_mfpr,
+                    _SecurityMode_t *WPA_WPA2_WEP);
+
 /**
  * rrm scan request
  *

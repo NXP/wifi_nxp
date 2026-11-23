@@ -7013,12 +7013,12 @@ int wifi_handle_fw_event(struct bus_message *msg)
     return WM_SUCCESS;
 }
 
-static void process_rsn_ie(t_u8 *rsn_ie,
-                           _Cipher_t *mcstCipher,
-                           _Cipher_t *ucstCipher,
-                           t_u8 *ap_mfpc,
-                           t_u8 *ap_mfpr,
-                           _SecurityMode_t *WPA_WPA2_WEP)
+void process_rsn_ie(t_u8 *rsn_ie,
+                    _Cipher_t *mcstCipher,
+                    _Cipher_t *ucstCipher,
+                    t_u8 *ap_mfpc,
+                    t_u8 *ap_mfpr,
+                    _SecurityMode_t *WPA_WPA2_WEP)
 {
     t_u8 *temp;
     t_u16 count;
