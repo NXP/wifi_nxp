@@ -510,6 +510,17 @@ static mlan_status wlan_cmd_802_11_snmp_mib(
                 cmd->size += (t_u16)sizeof(t_u16);
             }
             break;
+        case (t_u32)User_band_config_i:
+            psnmp_mib->oid = wlan_cpu_to_le16((t_u16)User_band_config_i);
+            if (cmd_action == HostCmd_ACT_GEN_SET)
+            {
+                psnmp_mib->query_type = wlan_cpu_to_le16(HostCmd_ACT_GEN_SET);
+                psnmp_mib->buf_size   = wlan_cpu_to_le16((t_u16)sizeof(t_u16));
+                value = wlan_cpu_to_le16(*(t_u16 *)pdata_buf);
+                (void)__memcpy(pmpriv->adapter, psnmp_mib->value, &value, sizeof(value));
+                cmd->size += (t_u16)sizeof(value);
+            }
+            break;
         case (t_u32)ECSAEnable_i:
             psnmp_mib->oid = wlan_cpu_to_le16((t_u16)ECSAEnable_i);
             if (cmd_action == HostCmd_ACT_GEN_SET)
