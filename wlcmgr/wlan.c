@@ -2248,12 +2248,7 @@ static int do_start(struct wlan_network *network)
             wifi_uap_set_bandwidth(BANDWIDTH_20MHZ);
         }
 
-#if !CONFIG_WPA_SUPP
-        if (wifi_set_uap_rsnx_ie(network->ssid_protection) != WM_SUCCESS)
-        {
-            wlcm_e("Failed to set UAP RSNX IE for SSID protection");
-        }
-#endif
+        wlan_set_ssid_protection(network->ssid_protection, WLAN_BSS_TYPE_UAP);
 
         ret = wifi_uap_start((mlan_bss_type)network->type, network->ssid,
 #if CONFIG_P2P
