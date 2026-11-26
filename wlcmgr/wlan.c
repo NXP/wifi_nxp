@@ -5937,7 +5937,23 @@ static void wpa_supplicant_msg_cb(void *ctx, const char *buf, size_t len)
         {
             wlan.scan_count++;
 
-            do_connect_failed(WLAN_REASON_NETWORK_NOT_FOUND);
+            if (bss_type == WLAN_BSS_TYPE_STA)
+            {
+                if (!is_sta_connected())
+                {
+                    do_connect_failed(WLAN_REASON_NETWORK_NOT_FOUND);
+                }
+                else
+                {
+                    wlcm_w("Skip NETWORK-NOT-FOUND notification: currently connected with "
+                           "ssid=%s, bssid=%02x:%02x:%02x:%02x:%02x:%02x",
+                           network->ssid,
+                           (unsigned char)network->bssid[0], (unsigned char)network->bssid[1],
+                           (unsigned char)network->bssid[2], (unsigned char)network->bssid[3],
+                           (unsigned char)network->bssid[4], (unsigned char)network->bssid[5]);
+                    return;
+                }
+            }
 
             if (wlan.scan_count > WLAN_RESCAN_LIMIT)
             {
