@@ -6730,6 +6730,7 @@ void process_rsn_ie(t_u8 *rsn_ie,
     t_u8 wpa3_oui0d[4]     = {0x00, 0x0f, 0xac, 0x0d};
 #endif
     t_u8 wfa_oui[3] = {0x50, 0x6f, 0x9a};
+    t_u32 rsn_cap_offset = 0;
 
     ENTER();
 
@@ -6947,12 +6948,13 @@ void process_rsn_ie(t_u8 *rsn_ie,
 
     /* RSN Capabilities at: 2(ver) + 4(group) + 2(pw_count) + pw*4 + 2(akm_count) + akm*4
      *                    = 10 + pw*4 + akm*4 bytes of body => rsn_ie + 12 + pw*4 + akm*4 */
-    if (ie_len < (12U + pairwise_cipher_count * 4U + akm_suite_count * 4U))
+    rsn_cap_offset = 12U + (t_u32)pairwise_cipher_count * 4U + (t_u32)akm_suite_count * 4U;
+    if (ie_len < rsn_cap_offset)
     {
         goto done;
     }
-    rsn_cap = (t_u16)wlan_le16_to_cpu(
-        *(t_u16 *)(void *)(rsn_ie + 12 + (int)pairwise_cipher_count * 4 + (int)akm_suite_count * 4));
+    memcpy(&rsn_cap, &rsn_ie[rsn_cap_offset], sizeof(rsn_cap));
+    rsn_cap = (t_u16)wlan_le16_to_cpu(rsn_cap);
 
     (*ap_mfpc) |= ((rsn_cap & (0x1 << MFPC_BIT)) == (0x1 << MFPC_BIT));
     (*ap_mfpr) &= ((rsn_cap & (0x1 << MFPR_BIT)) == (0x1 << MFPR_BIT));
