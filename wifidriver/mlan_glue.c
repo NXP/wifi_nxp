@@ -9021,6 +9021,7 @@ int wifi_get_mc_cfg(uint32_t *channel_time)
     if (ioctl_cfg == NULL)
     {
         wifi_put_command_lock();
+        wifi_put_cmdresp_ioctl_mutex();
         return -WM_FAIL;
     }
 
@@ -9068,6 +9069,7 @@ int wifi_set_mc_policy(const int status)
     if (ioctl_cfg == NULL)
     {
         wifi_put_command_lock();
+        wifi_put_cmdresp_ioctl_mutex();
         return -WM_FAIL;
     }
 
@@ -9137,6 +9139,7 @@ int wifi_get_mc_cfg_ext(wifi_drcs_cfg_t *drcs, int num)
     {
         wifi_e("drcs should get 2 drcs config");
         (void)wifi_put_command_lock();
+        wifi_put_cmdresp_ioctl_mutex();
         return -WM_FAIL;
     }
 
@@ -9149,6 +9152,7 @@ int wifi_get_mc_cfg_ext(wifi_drcs_cfg_t *drcs, int num)
     if (ioctl_cfg == NULL)
     {
         wifi_put_command_lock();
+        wifi_put_cmdresp_ioctl_mutex();
         return -WM_FAIL;
     }
 
