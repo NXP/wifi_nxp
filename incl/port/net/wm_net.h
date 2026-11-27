@@ -261,7 +261,7 @@ typedef void (*gw_probe_cb_t)(bool reachable_same_gw);
 
 typedef struct {
     void             *intf_handle;
-    const ip4_addr_t  gw;
+    ip4_addr_t       gw;
     struct eth_addr  old_gw_mac;
     bool             had_old_mac;
     uint16_t         elapsed_ms;

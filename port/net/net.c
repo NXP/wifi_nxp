@@ -837,7 +837,7 @@ void net_gw_probe_start(void *arg)
         (void)OSA_TimerDeactivate((osa_timer_handle_t)ctx->timer);
 
     ctx->intf_handle = arg;
-    memcpy((void *)&ctx->gw, net_netif_ip4_gw(ctx->intf_handle), sizeof(ip4_addr_t));
+    ctx->gw = *net_netif_ip4_gw(ctx->intf_handle);
     ctx->timeout_ms  = 100;
     ctx->interval_ms = 20;
     ctx->elapsed_ms  = 0;
