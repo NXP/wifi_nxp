@@ -18113,9 +18113,13 @@ int wlan_uap_disconnect_sta(uint8_t *sta_addr)
 
 int wlan_11n_allowed(struct wlan_network *network)
 {
-    mlan_private *pmpriv       = (mlan_private *)mlan_adap->priv[network->type];
-    mlan_adapter *pmadapter    = pmpriv->adapter;
+    mlan_private *pmpriv = NULL;
+    mlan_adapter *pmadapter = NULL;
     BSSDescriptor_t *pbss_desc = NULL;
+
+    CHECK_BSS_TYPE(network->type, 0);
+    pmpriv = mlan_adap->priv[network->type];
+    pmadapter = pmpriv->adapter;
 
     if (ISSUPP_11NENABLED(pmadapter->fw_cap_info) &&
         ((network->channel < MAX_CHANNELS_BG && pmpriv->config_bands & BAND_GN) ||
@@ -18135,9 +18139,13 @@ int wlan_11n_allowed(struct wlan_network *network)
 #if CONFIG_11AC
 int wlan_11ac_allowed(struct wlan_network *network)
 {
-    mlan_private *pmpriv       = (mlan_private *)mlan_adap->priv[network->type];
-    mlan_adapter *pmadapter    = pmpriv->adapter;
+    mlan_private *pmpriv = NULL;
+    mlan_adapter *pmadapter = NULL;
     BSSDescriptor_t *pbss_desc = NULL;
+
+    CHECK_BSS_TYPE(network->type, 0);
+    pmpriv = mlan_adap->priv[network->type];
+    pmadapter = pmpriv->adapter;
 
     if (ISSUPP_11ACENABLED(pmadapter->fw_cap_info) &&
         ((network->channel < MAX_CHANNELS_BG && pmpriv->config_bands & BAND_GAC) ||
@@ -18159,9 +18167,13 @@ int wlan_11ac_allowed(struct wlan_network *network)
 #if CONFIG_11AX
 int wlan_11ax_allowed(struct wlan_network *network)
 {
-    mlan_private *pmpriv       = (mlan_private *)mlan_adap->priv[network->type];
-    mlan_adapter *pmadapter    = pmpriv->adapter;
+    mlan_private *pmpriv = NULL;
+    mlan_adapter *pmadapter = NULL;
     BSSDescriptor_t *pbss_desc = NULL;
+
+    CHECK_BSS_TYPE(network->type, 0);
+    pmpriv = mlan_adap->priv[network->type];
+    pmadapter = pmpriv->adapter;
 
     if (IS_FW_SUPPORT_11AX(pmadapter) &&
         ((network->channel < MAX_CHANNELS_BG && pmpriv->config_bands & BAND_GAX) ||

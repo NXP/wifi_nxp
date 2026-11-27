@@ -33,8 +33,7 @@ extern "C" {
     {                              \
     } while (0)
 
-/** Guard mlan_private access when uAP disabled */
-#if UAP_SUPPORT
+
 #define CHECK_BSS_TYPE(id, rvl)                                            \
     do                                                                     \
     {                                                                      \
@@ -54,14 +53,6 @@ extern "C" {
             return;                                                        \
         }                                                                  \
     } while (0)
-#else
-#define CHECK_BSS_TYPE(id, rvl) \
-    if ((int)(id) > MLAN_BSS_ROLE_STA) \
-        return (rvl)
-#define CHECK_BSS_TYPE_RET_VOID(id) \
-    if ((int)(id) > MLAN_BSS_ROLE_STA) \
-        return
-#endif
 
 /** Band config 5GHz */
 #define UAP_BAND_CONFIG_5GHZ 0x01
