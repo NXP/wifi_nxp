@@ -144,6 +144,11 @@ void wlan_send_mgmt_wnm_btm_resp(t_u8 dialog_token,
     if (pkt_len < (t_u16)sizeof(t_u16))
     {
         wifi_e("Invalid packet length");
+#if !CONFIG_MEM_POOLS
+        OSA_MemoryFree(pmgmt_pkt_hdr);
+#else
+        OSA_MemoryPoolFree(buf_1536_MemoryPool, pmgmt_pkt_hdr);
+#endif
         return;
     }
     pmgmt_pkt_hdr->frm_len = (t_u16)((t_u16)pkt_len - sizeof(t_u16));
