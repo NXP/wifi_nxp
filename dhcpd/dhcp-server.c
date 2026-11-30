@@ -976,7 +976,7 @@ int dhcp_free_allocations(enum dhcp_instance_id instance_id)
 static int send_gratuitous_arp(uint32_t ip, enum dhcp_instance_id instance_id)
 {
     int sock;
-    struct arp_packet pkt;
+    struct arp_packet pkt = {0};
     struct sockaddr_in to_addr;
     to_addr.sin_family      = AF_INET;
     to_addr.sin_addr.s_addr = ip;
