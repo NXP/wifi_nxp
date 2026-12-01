@@ -4322,32 +4322,6 @@ static void wlcm_process_pmk_event(struct wifi_message *msg, enum cm_sta_state *
     }
 }
 
-static void wlan_gw_probe_done(bool reachable_same_gw)
-{
-    struct wlan_network *network = &wlan.networks[wlan.cur_network_idx];
-
-    if (reachable_same_gw)
-    {
-        (void)net_get_if_addr((struct net_ip_config *)&network->ip, net_get_gw_probe_ctx()->intf_handle);
-        wlan.sta_state      = CM_STA_CONNECTED;
-        wlan.sta_ipv4_state = CM_STA_CONNECTED;
-
-        if (wlan.reassoc_control && wlan.reassoc_request)
-        {
-            wlan.reassoc_count   = 0;
-            wlan.reassoc_request = false;
-        }
-        mlan_adap->skip_dfs = false;
-        CONNECTION_EVENT(WLAN_REASON_SUCCESS, NULL);
-
-        return;
-    }
-
-    wlan.same_ess = false;
-    wlan_wlcmgr_send_msg(WLAN_BSS_TYPE_STA, WIFI_EVENT_AUTHENTICATION,
-                         WIFI_EVENT_REASON_SUCCESS, NULL);
-}
-
 static void wlcm_process_authentication_event(struct wifi_message *msg,
                                               enum cm_sta_state *next,
                                               struct wlan_network *network)
@@ -4448,8 +4422,18 @@ static void wlcm_process_authentication_event(struct wifi_message *msg,
 #if CONFIG_11R
                 wlan.ft_bss = false;
 #endif
-                net_get_gw_probe_ctx()->gw_probe_cb = wlan_gw_probe_done;
-                tcpip_callback(net_gw_probe_start, if_handle);
+                (void)net_get_if_addr((struct net_ip_config *)&network->ip, if_handle);
+                wlan.sta_state      = CM_STA_CONNECTED;
+                *next               = CM_STA_CONNECTED;
+                wlan.sta_ipv4_state = CM_STA_CONNECTED;
+
+                if (wlan.reassoc_control && wlan.reassoc_request)
+                {
+                    wlan.reassoc_count   = 0;
+                    wlan.reassoc_request = false;
+                }
+                mlan_adap->skip_dfs = false;
+                CONNECTION_EVENT(WLAN_REASON_SUCCESS, NULL);
                 return;
             }
 
