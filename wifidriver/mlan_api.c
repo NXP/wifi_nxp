@@ -4944,14 +4944,15 @@ void wifi_free_fw_region_and_cfp_tables(void)
 int wifi_set_ed_mac_mode(wifi_ed_mac_ctrl_t *wifi_ed_mac_ctrl, int bss_type)
 {
     int ret;
+    mlan_private *pmpriv = NULL;
 
     if (wifi_ed_mac_ctrl == MNULL)
     {
         return -WM_FAIL;
     }
 
-    mlan_private *pmpriv    = (mlan_private *)mlan_adap->priv[bss_type];
     CHECK_BSS_TYPE(bss_type, -WM_FAIL);
+    pmpriv = (mlan_private *)mlan_adap->priv[bss_type];
     HostCmd_DS_COMMAND *cmd = wifi_get_command_buffer();
 
     (void)wifi_get_command_lock();
@@ -4988,9 +4989,10 @@ int wifi_set_ed_mac_mode(wifi_ed_mac_ctrl_t *wifi_ed_mac_ctrl, int bss_type)
 
 int wifi_get_ed_mac_mode(wifi_ed_mac_ctrl_t *wifi_ed_mac_ctrl, int bss_type)
 {
-    mlan_private *pmpriv = (mlan_private *)mlan_adap->priv[bss_type];
+    mlan_private *pmpriv = NULL;
     /* coverity[cert_int31_c_violation] */
     CHECK_BSS_TYPE(bss_type, -WM_FAIL);
+    pmpriv = (mlan_private *)mlan_adap->priv[bss_type];
 
     if (wifi_ed_mac_ctrl == MNULL)
     {
