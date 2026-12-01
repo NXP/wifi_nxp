@@ -3709,10 +3709,7 @@ mlan_status sd_wifi_reinit(enum wlan_type type, const uint8_t *fw_start_addr, co
         fw_reload = FW_RELOAD_SDIO_INBAND_RESET;
     }
 
-    if (firmware_download(fw_start_addr, size, intf, fw_reload) != FWDNLD_INTF_SUCCESS)
-    {
-        ret = MLAN_STATUS_FAILURE;
-    }
+    ret = (mlan_status)firmware_download(fw_start_addr, size, intf, fw_reload);
 
     if (ret != MLAN_STATUS_FAILURE)
     {
