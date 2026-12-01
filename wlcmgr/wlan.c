@@ -4433,7 +4433,9 @@ static void wlcm_process_authentication_event(struct wifi_message *msg,
                     wlan.reassoc_request = false;
                 }
                 mlan_adap->skip_dfs = false;
-                CONNECTION_EVENT(WLAN_REASON_SUCCESS, NULL);
+                net_etharp_cleanup_netif(if_handle);
+                net_dhcp_network_changed_link_up(if_handle);
+
                 return;
             }
 
@@ -7882,14 +7884,6 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
                     msg->reason == WIFI_EVENT_REASON_SUCCESS ? "success" : "failure");
 
             wlcm_process_association_event(msg, &next);
-#if CONFIG_ROAMING
-            if (msg->reason == WIFI_EVENT_REASON_SUCCESS)
-            {
-                wlan.roaming_report.cooldown_ms = WLAN_ROAMING_COOLDOWN_MIN;
-                wlan.roaming_report.trigger_count = 0;
-                roaming_subscribe_process();
-            }
-#endif
             break;
 
 #if CONFIG_WPA_SUPP
@@ -7939,6 +7933,14 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
 #endif
             }
             wlcm_process_authentication_event(msg, &next, network);
+#if CONFIG_ROAMING
+            if (msg->reason == WIFI_EVENT_REASON_SUCCESS)
+            {
+                wlan.roaming_report.cooldown_ms = WLAN_ROAMING_COOLDOWN_MIN;
+                wlan.roaming_report.trigger_count = 0;
+                roaming_subscribe_process();
+            }
+#endif
             break;
         case WIFI_EVENT_TRANSITION_DISABLE:
 #if !CONFIG_WPA_SUPP

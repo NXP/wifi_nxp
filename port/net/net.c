@@ -739,6 +739,19 @@ void net_interface_dhcp_cleanup(void *intrfc_handle)
     UNLOCK_TCPIP_CORE();
 }
 
+void net_dhcp_network_changed_link_up(void * intrfc_handle)
+{
+    interface_t *if_handle = (interface_t *)intrfc_handle;
+
+    (void)dhcp_network_changed_link_up(&if_handle->netif);
+}
+
+void net_etharp_cleanup_netif(void *intrfc_handle)
+{
+    interface_t *if_handle = (interface_t *)intrfc_handle;
+    etharp_cleanup_netif(&if_handle->netif);
+}
+
 int net_configure_address(struct net_ip_config *addr, void *intrfc_handle)
 {
 #if CONFIG_IPV6

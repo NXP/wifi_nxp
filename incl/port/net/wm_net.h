@@ -852,6 +852,19 @@ void net_interface_dhcp_stop(void *intrfc_handle);
  */
 void net_interface_dhcp_cleanup(void *intrfc_handle);
 
+/** DHCP action for network link changed and up
+ *
+ * \param[in] intrfc_handle interface handle
+ *
+ */
+void net_dhcp_network_changed_link_up(void * intrfc_handle);
+
+/** Cleanup ARP table on given interface
+ *
+ * \param[in] intrfc_handle interface handle
+ *
+ */
+void net_etharp_cleanup_netif(void *intrfc_handle);
 
 /** Configure IP address for interface
  *
