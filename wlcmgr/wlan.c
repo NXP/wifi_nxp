@@ -6748,6 +6748,11 @@ static void wlcm_process_bg_scan_report(void)
     wifi_send_scan_query();
 #if CONFIG_WPA_SUPP
     wm_wifi.supp_if_callbk_fns->sched_scan_done_callbk_fn(wm_wifi.if_priv);
+    /*
+     * Firmware disables BG scan after a match report without a separate
+     * stopped event. Notify the supplicant to clear its scheduled scan state.
+     */
+    wm_wifi.supp_if_callbk_fns->sched_scan_stopped_callbk_fn(wm_wifi.if_priv);
 #endif
 }
 #endif
