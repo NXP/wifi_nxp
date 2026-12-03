@@ -45,7 +45,7 @@
 
 /*------------------------------------------------------*/
 
-t_s8 g_data_nf_last;
+int8_t g_data_nf_last;
 t_s8 g_data_snr_last;
 
 #if defined(SDK_OS_FREE_RTOS)
@@ -277,7 +277,8 @@ static void process_data_packet(const t_u8 *rcvdata,
 #endif
 	    )
     {
-        g_data_nf_last  = rxpd->nf;
+        /* RxPD NF is a magnitude; cache the signed noise floor in dBm. */
+        g_data_nf_last  = (int8_t)(-rxpd->nf);
         g_data_snr_last = rxpd->snr;
     }
 

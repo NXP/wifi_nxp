@@ -2133,7 +2133,7 @@ typedef MLAN_PACK_START struct _RxPD
     t_u8 rx_rate;
     /** SNR */
     t_s8 snr;
-    /** Noise Floor */
+    /** Noise floor magnitude (nonnegative). */
     t_s8 nf;
 #ifdef SD8801
     /** Ht Info [Bit 0] RxRate format: LG=0, HT=1

@@ -98,7 +98,7 @@ extern t_u8 wifi_rx_block_cnt;
 
 extern t_s16 g_bcn_nf_last;
 extern t_s16 g_rssi;
-extern t_s8 g_data_nf_last;
+extern int8_t g_data_nf_last;
 extern t_s8 g_data_snr_last;
 
 #if CONFIG_WIFI_RECOVERY

@@ -1189,7 +1189,7 @@ void nxp_wifi_internal_register_rx_cb(int (*rx_cb_fn)(struct net_if *iface, stru
     net_internal_rx_callback = rx_cb_fn;
 }
 
-t_s8 g_data_nf_last;
+int8_t g_data_nf_last;
 t_s8 g_data_snr_last;
 
 static t_u8 rfc1042_eth_hdr[MLAN_MAC_ADDR_LENGTH] = {0xaa, 0xaa, 0x03, 0x00, 0x00, 0x00};
@@ -1354,7 +1354,8 @@ static void process_data_packet(const t_u8 *rcvdata, const t_u16 datalen)
 
     if (recv_interface == MLAN_BSS_TYPE_STA || recv_interface == MLAN_BSS_TYPE_UAP)
     {
-        g_data_nf_last  = rxpd->nf;
+        /* RxPD NF is a magnitude; cache the signed noise floor in dBm. */
+        g_data_nf_last  = (int8_t)(-rxpd->nf);
         g_data_snr_last = rxpd->snr;
     }
 
