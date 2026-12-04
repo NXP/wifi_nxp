@@ -4662,7 +4662,23 @@ int wifi_process_cmd_response(HostCmd_DS_COMMAND *resp)
                         wm_wifi.cmd_resp_status = WM_SUCCESS;
                         wifi_d("BG scan query complete");
 
-                        (void)wifi_event_completion((enum wlan_bss_type)bss_type, WIFI_EVENT_SCAN_RESULT, WIFI_EVENT_REASON_SUCCESS, NULL);
+#if CONFIG_WPA_SUPP
+                        if (pmpriv->sched_scanning)
+                        {
+                            /* FW stops scheduled scanning after reporting a matching BSS. */
+                            pmpriv->sched_scanning   = MFALSE;
+                            pmpriv->bg_scan_start    = MFALSE;
+                            pmpriv->bg_scan_reported = MFALSE;
+
+                            (void)wifi_event_completion((enum wlan_bss_type)bss_type, WIFI_EVENT_SCHED_SCAN_RESULT,
+                                                        WIFI_EVENT_REASON_SUCCESS, NULL);
+                        }
+                        else
+#endif
+                        {
+                            (void)wifi_event_completion((enum wlan_bss_type)bss_type, WIFI_EVENT_SCAN_RESULT,
+                                                        WIFI_EVENT_REASON_SUCCESS, NULL);
+                        }
                     }
                 }
                 else

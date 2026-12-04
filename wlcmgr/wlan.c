@@ -7414,12 +7414,36 @@ static void wifi_process_bg_scan_stopped(struct wifi_message *msg)
 #endif
 }
 
+#if CONFIG_WPA_SUPP
+static void wlcm_process_sched_scan_result_event(struct wifi_message *msg)
+{
+    if (msg->reason == WIFI_EVENT_REASON_SUCCESS)
+    {
+        wifi_scan_process_results();
+    }
+
+    if (wm_wifi.if_priv && wm_wifi.supp_if_callbk_fns)
+    {
+        if (wm_wifi.supp_if_callbk_fns->sched_scan_done_callbk_fn)
+        {
+            wm_wifi.supp_if_callbk_fns->sched_scan_done_callbk_fn(wm_wifi.if_priv);
+        }
+
+        /*
+         * Firmware disables BG scan after a match report without a separate
+         * stopped event. Notify the supplicant to clear its scheduled scan state.
+         */
+        if (wm_wifi.supp_if_callbk_fns->sched_scan_stopped_callbk_fn)
+        {
+            wm_wifi.supp_if_callbk_fns->sched_scan_stopped_callbk_fn(wm_wifi.if_priv);
+        }
+    }
+}
+#endif
+
 static void wlcm_process_bg_scan_report(void)
 {
     wifi_send_scan_query();
-#if CONFIG_WPA_SUPP
-    wm_wifi.supp_if_callbk_fns->sched_scan_done_callbk_fn(wm_wifi.if_priv);
-#endif
 }
 #endif
 
@@ -7858,6 +7882,12 @@ static enum cm_sta_state handle_message(struct wifi_message *msg)
             break;
 
 #if CONFIG_WPA_SUPP
+#if CONFIG_BG_SCAN
+        case WIFI_EVENT_SCHED_SCAN_RESULT:
+            wlcm_d("got event: scheduled scan result");
+            wlcm_process_sched_scan_result_event(msg);
+            break;
+#endif
         case WIFI_EVENT_SURVEY_RESULT_GET:
             wifi_survey_result_get(msg);
             break;
