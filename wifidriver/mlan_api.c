@@ -2706,7 +2706,7 @@ int wifi_send_sched_scan_cmd(nxp_wifi_trigger_sched_scan_t *params)
         pmpriv->scan_cfg.ssid_list[0].max_len = 0xff;
     }
 
-    for (i = 0; params->num_chans; i++)
+    for (i = 0; i < params->num_chans; i++)
     {
         pmpriv->scan_cfg.chan_list[i].chan_number = params->chan_list[i];
 
