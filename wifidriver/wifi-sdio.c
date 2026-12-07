@@ -532,6 +532,7 @@ static sg_data_list_t *sg_data_tx_prepare(t_u8 *out_buf)
     if (buf->is_hdr_in_payload)
     {
         /* 5. always copy hdr in case it is updated  */
+        // coverity[overrun-buffer-arg:SUPPRESS]
         memcpy(payload, &buf->intf_header[0], INTF_HEADER_LEN + sizeof(TxPD));
         /* skip alignment padding */
         memcpy((t_u8 *)payload + INTF_HEADER_LEN + buf->tx_pd.tx_pkt_offset,
