@@ -11257,7 +11257,7 @@ int wlan_get_average_signal_strength(short *rssi, int *snr)
 int wlan_get_current_rssi(short *rssi)
 {
     g_rssi = g_data_snr_last + g_data_nf_last;
-    *rssi  = (short)g_rssi;
+    *rssi  = (g_rssi == 0) ? (short)-256 : (short)g_rssi;
     return WM_SUCCESS;
 }
 
