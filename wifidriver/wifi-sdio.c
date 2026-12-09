@@ -3667,6 +3667,13 @@ mlan_status sd_wifi_init(enum wlan_type type, const uint8_t *fw_start_addr, cons
         }
     }
 
+#if CONFIG_WIFI_RECOVERY
+    if (wifi_recovery_enable)
+    {
+        wifi_w("WiFi recovery mode done!");
+        wifi_recovery_enable = false;
+    }
+#endif
     if (wifi_shutdown_enable)
     {
         wifi_shutdown_enable = false;
@@ -3727,6 +3734,13 @@ mlan_status sd_wifi_reinit(enum wlan_type type, const uint8_t *fw_start_addr, co
         }
     }
 
+#if CONFIG_WIFI_RECOVERY
+    if (wifi_recovery_enable)
+    {
+        wifi_w("WiFi recovery mode done!");
+        wifi_recovery_enable = false;
+    }
+#endif
     if (wifi_shutdown_enable)
     {
         wifi_shutdown_enable = false;
@@ -3757,7 +3771,7 @@ void sd_wifi_deinit(void)
     }
     else
 #endif
-    { 
+    {
         (void)sdio_drv_deinit();
     }
 
