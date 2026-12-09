@@ -694,6 +694,14 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p, bool pkt_fwd)
 #endif
         sizeof(TxPD) + INTF_HEADER_LEN;
 
+#if !(CONFIG_WMM)
+#if defined(RW610)
+    wifi_imu_lock();
+#else
+    (void)wifi_sdio_lock();
+#endif
+#endif
+
 #if CONFIG_TX_RX_ZERO_COPY
     pkt_len += ETH_HDR_LEN;
     memset(wmm_outbuf, 0x00, sizeof(outbuf_t));
@@ -714,6 +722,14 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p, bool pkt_fwd)
 
     LWIP_ASSERT("uCopied != p->tot_len", uCopied == p->tot_len);
     pkt_len += p->tot_len;
+#endif
+
+#if !(CONFIG_WMM)
+#if defined(RW610)
+    wifi_imu_unlock();
+#else
+    (void)wifi_sdio_unlock();
+#endif
 #endif
 
     ret = wifi_low_level_output(interface,
