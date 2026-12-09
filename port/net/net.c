@@ -1247,7 +1247,8 @@ static void process_data_packet(const t_u8 *rcvdata, const t_u16 datalen)
         }
     }
 
-    if (recv_interface == MLAN_BSS_TYPE_STA || recv_interface == MLAN_BSS_TYPE_UAP)
+    if ((recv_interface == MLAN_BSS_TYPE_STA || recv_interface == MLAN_BSS_TYPE_UAP) &&
+        (rxpd->rx_pkt_type != PKT_TYPE_BAR))
     {
         /* RxPD NF is a magnitude; cache the signed noise floor in dBm. */
         g_data_nf_last  = (int8_t)(-rxpd->nf);

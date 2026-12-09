@@ -271,11 +271,12 @@ static void process_data_packet(const t_u8 *rcvdata,
         }
     }
 
-    if (recv_interface == MLAN_BSS_TYPE_STA || recv_interface == MLAN_BSS_TYPE_UAP
+    if ((recv_interface == MLAN_BSS_TYPE_STA || recv_interface == MLAN_BSS_TYPE_UAP
 #if CONFIG_WPA_SUPP_P2P
-        || recv_interface == MLAN_BSS_TYPE_WIFIDIRECT
+         || recv_interface == MLAN_BSS_TYPE_WIFIDIRECT
 #endif
-	    )
+         ) &&
+        (rxpd->rx_pkt_type != PKT_TYPE_BAR))
     {
         /* RxPD NF is a magnitude; cache the signed noise floor in dBm. */
         g_data_nf_last  = (int8_t)(-rxpd->nf);
