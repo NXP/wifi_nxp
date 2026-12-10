@@ -655,12 +655,6 @@ static struct
     unsigned int bgscan_attempt;
 #endif
     bool roam_reassoc : 1;
-#if CONFIG_11K
-    bool roaming_11k_in_progress : 1;
-#endif
-#if CONFIG_11V
-    bool roaming_11v_in_progress : 1;
-#endif
 #if CONFIG_WPA_SUPP
     bool okc : 1;
 #endif
@@ -4605,14 +4599,6 @@ static void wlcm_process_rssi_low_event(void)
 
     network = &wlan.networks[wlan.cur_network_idx];
 
-    if (wlan.roam_reassoc == true)
-    {
-        wlcm_d("Roaming already in progress");
-        return;
-    }
-
-    wlan.roam_reassoc = true;
-
 #if !CONFIG_WPA_SUPP
 #if CONFIG_11R
     if ((network->mdid == MOBILITY_DOMAIN) && (network->ft_psk | network->ft_1x | network->ft_sae) == 1U)
@@ -4630,11 +4616,14 @@ static void wlcm_process_rssi_low_event(void)
         ret = wlan_host_11k_neighbor_req((const char *)network->ssid);
         if (ret == WM_SUCCESS)
         {
-            wlan.roaming_11k_in_progress = true;
             wlcm_d("Sent 11K neighbor request");
+            wlan.roam_reassoc = true;
             return;
         }
     }
+
+    if (wlan.roaming_cnt_11k >= CONFIG_WIFI_ROAMING_RETRY_CNT)
+        wlan.roam_reassoc = false;
 #endif /* CONFIG_11K */
 
 #if CONFIG_11V
@@ -4645,12 +4634,21 @@ static void wlcm_process_rssi_low_event(void)
         ret = wlan_host_11v_bss_trans_query(0x10);
         if (ret == WM_SUCCESS)
         {
-            wlan.roaming_11v_in_progress = true;
             wlcm_d("Sent 11V bss transition query");
+            wlan.roam_reassoc = true;
             return;
         }
     }
+
+    if (wlan.roaming_cnt_11v >= CONFIG_WIFI_ROAMING_RETRY_CNT)
+        wlan.roam_reassoc = false;
 #endif /* CONFIG_11V */
+
+    if (wlan.roam_reassoc == true)
+    {
+        wlcm_d("Roaming already in progress");
+        return;
+    }
 
 #if CONFIG_WPA_SUPP
     wm_wifi.wpa_supp_scan = true;
@@ -4667,6 +4665,7 @@ static void wlcm_process_rssi_low_event(void)
     if (ret == WM_SUCCESS)
     {
         wlcm_d("Sent full channel scan request");
+        wlan.roam_reassoc = true;
         return;
     }
 
@@ -7644,35 +7643,6 @@ static void roaming_timer_cb(osa_timer_arg_t arg)
 static void roaming_subscribe_process(void)
 {
     int ret;
-
-    /*
-     * Called on roaming_timer expiry or authentication success.
-     * Clear 11K/11V in-progress flags. If roam_reassoc is still true,
-     * it means 11K/11V did not complete successfully - reset it to
-     * allow the next roaming attempt.
-     */
-#if CONFIG_11K
-    if (wlan.roaming_11k_in_progress)
-    {
-        wlan.roaming_11k_in_progress = false;
-        if (wlan.roam_reassoc)
-        {
-            wlcm_d("roaming_subscribe: 11K timeout, reset roam state");
-            wlan.roam_reassoc = false;
-        }
-    }
-#endif
-#if CONFIG_11V
-    if (wlan.roaming_11v_in_progress)
-    {
-        wlan.roaming_11v_in_progress = false;
-        if (wlan.roam_reassoc)
-        {
-            wlcm_d("roaming_subscribe: 11V timeout, reset roam state");
-            wlan.roam_reassoc = false;
-        }
-    }
-#endif
 
     if (wlan.roaming_report.bitmap == 0)
     {
